@@ -1,14 +1,11 @@
-const intro = document.querySelector("[data-intro]");
-const introVideo = document.querySelector("[data-intro-video]");
-const introBackdropVideo = document.querySelector("[data-intro-backdrop-video]");
-const introAudio = document.querySelector("[data-intro-audio]");
-const introSkip = document.querySelector("[data-intro-skip]");
 const checkoutModal = document.querySelector("[data-checkout-modal]");
 const checkoutForm = document.querySelector("[data-checkout-form]");
-const checkoutProduct = document.querySelector("[data-checkout-product]");
-const checkoutPrice = document.querySelector("[data-checkout-price]");
-const discountCodeInput = document.querySelector("[data-discount-code]");
-const discountStatus = document.querySelector("[data-discount-status]");
+const checkoutProductIdInput = document.querySelector("[data-checkout-product-id]");
+const checkoutProductInput = document.querySelector("[data-checkout-product]");
+const checkoutPriceInput = document.querySelector("[data-checkout-price]");
+const checkoutDelivery = document.querySelector("[data-checkout-delivery]");
+const checkoutAddress = document.querySelector("[data-checkout-address]");
+const checkoutDeliveryNote = document.querySelector("[data-checkout-delivery-note]");
 const checkoutClose = document.querySelector("[data-checkout-close]");
 const adminModal = document.querySelector("[data-admin-modal]");
 const adminOpen = document.querySelector("[data-admin-open]");
@@ -20,7 +17,6 @@ const adminAuthSubmit = document.querySelector("[data-admin-auth-submit]");
 const adminAuthStatus = document.querySelector("[data-admin-auth-status]");
 const adminConfirmField = document.querySelector("[data-admin-confirm-field]");
 const adminDashboard = document.querySelector("[data-admin-dashboard]");
-const adminForm = document.querySelector("[data-admin-form]");
 const adminProductList = document.querySelector("[data-admin-product-list]");
 const adminDiscountList = document.querySelector("[data-admin-discount-list]");
 const adminStatus = document.querySelector("[data-admin-status]");
@@ -28,20 +24,39 @@ const adminDraftButton = document.querySelector("[data-admin-draft]");
 const adminPublishButton = document.querySelector("[data-admin-publish]");
 const adminLogout = document.querySelector("[data-admin-logout]");
 const adminAddDiscount = document.querySelector("[data-admin-add-discount]");
-const storeConfigKey = "blackSwordsStoreConfig";
-const adminDraftKey = "blackSwordsAdminDraft";
-const adminAuthKey = "blackSwordsAdminAuth";
-let checkoutTrigger = null;
-let introClosing = false;
+
+const gallerySources = {
+  "spider-og": [
+    { src: "./assets/spider-og-front.png", view: "frente" },
+    { src: "./assets/spider-og-back.png", view: "espalda" },
+  ],
+  "venom-og": [
+    { src: "./assets/venom-og-front.png", view: "frente" },
+    { src: "./assets/venom-og-back.png", view: "espalda" },
+  ],
+  "venom-spider-man": [
+    { src: "./assets/venom-spider-man-front.png", view: "frente" },
+    { src: "./assets/venom-spider-man-back.png", view: "espalda" },
+  ],
+  "black-suit": [
+    { src: "./assets/black-suit-front.png", view: "frente" },
+    { src: "./assets/black-suit-back.png", view: "espalda" },
+  ],
+};
 
 const defaultStoreConfig = {
-  releaseTitle: "New DBZ Release",
+  catalogVersion: "spider-man-2026",
+  releaseTitle: "Black Swords × Spider-Man",
   instagramUrl: "https://www.instagram.com/blackswords_official/",
+  tiktokUrl: "",
   whatsappNumber: "51947178845",
+  deliveryNote: "Envío por cotizar",
+  discountsEnabled: false,
   products: [
-    { id: "trunkz", name: "Trunkz Pump Cover", price: 129, stock: null },
-    { id: "gohan", name: "Gohan Pump Cover", price: 129, stock: null },
-    { id: "broly", name: "Super Broly Pump Cover", price: 129, stock: null },
+    { id: "spider-og", name: "Spider OG", collection: "Spider-Man", price: 129, stock: null },
+    { id: "venom-og", name: "Venom OG", collection: "Venom", price: 129, stock: null },
+    { id: "venom-spider-man", name: "Venom Spider-Man", collection: "Venom", price: 129, stock: null },
+    { id: "black-suit", name: "Black Suit", collection: "Spider-Man", price: 129, stock: null },
   ],
   discounts: [
     { code: "Calitos", rate: 12, active: true },
@@ -51,333 +66,57 @@ const defaultStoreConfig = {
   ],
 };
 
+const currentProductIds = new Set(defaultStoreConfig.products.map((product) => product.id));
 const cloneConfig = (config) => JSON.parse(JSON.stringify(config));
-
-const readStored = (key) => {
-  try {
-    return JSON.parse(window.localStorage.getItem(key) || "null");
-  } catch {
-    return null;
-  }
-};
 
 const normalizeStoreConfig = (candidate = {}) => {
   const incomingProducts = Array.isArray(candidate.products) ? candidate.products : [];
-  const incomingDiscounts = Array.isArray(candidate.discounts) ? candidate.discounts : [];
+  const hasCurrentCatalog = candidate.catalogVersion === defaultStoreConfig.catalogVersion
+    || incomingProducts.some((item) => currentProductIds.has(item?.id));
   const products = defaultStoreConfig.products.map((fallback) => {
-    const source = incomingProducts.find((item) => item?.id === fallback.id) || {};
-    const price = Number(source.price);
+    const source = hasCurrentCatalog
+      ? incomingProducts.find((item) => item?.id === fallback.id) || {}
+      : {};
     const stock = source.stock === "" || source.stock === null || source.stock === undefined
       ? fallback.stock
       : Number(source.stock);
     return {
       ...fallback,
       name: String(source.name || fallback.name).trim() || fallback.name,
-      price: Number.isFinite(price) && price >= 0 ? price : fallback.price,
+      price: 129,
       stock: stock === null || !Number.isFinite(stock) ? null : Math.max(0, Math.floor(stock)),
     };
   });
-  const discounts = incomingDiscounts.length
-    ? incomingDiscounts.map((item) => ({
-        code: String(item?.code || "").trim(),
-        rate: Math.min(100, Math.max(0, Number(item?.rate) || 0)),
-        active: item?.active !== false,
-      })).filter((item) => item.code)
-    : cloneConfig(defaultStoreConfig.discounts);
+  const incomingDiscounts = Array.isArray(candidate.discounts) ? candidate.discounts : [];
+  const discounts = (incomingDiscounts.length ? incomingDiscounts : defaultStoreConfig.discounts)
+    .map((item) => ({
+      code: String(item?.code || "").trim(),
+      rate: Math.min(100, Math.max(0, Number(item?.rate) || 0)),
+      active: item?.active !== false,
+    }))
+    .filter((item) => item.code);
   return {
-    releaseTitle: String(candidate.releaseTitle || defaultStoreConfig.releaseTitle).trim() || defaultStoreConfig.releaseTitle,
+    catalogVersion: defaultStoreConfig.catalogVersion,
+    releaseTitle: hasCurrentCatalog
+      ? String(candidate.releaseTitle || defaultStoreConfig.releaseTitle).trim() || defaultStoreConfig.releaseTitle
+      : defaultStoreConfig.releaseTitle,
     instagramUrl: String(candidate.instagramUrl || defaultStoreConfig.instagramUrl).trim() || defaultStoreConfig.instagramUrl,
-    whatsappNumber: String(candidate.whatsappNumber || defaultStoreConfig.whatsappNumber).replace(/\D/g, ""),
+    tiktokUrl: String(candidate.tiktokUrl || "").trim(),
+    whatsappNumber: String(candidate.whatsappNumber || defaultStoreConfig.whatsappNumber).replace(/D/g, ""),
+    deliveryNote: String(candidate.deliveryNote || defaultStoreConfig.deliveryNote).trim() || defaultStoreConfig.deliveryNote,
+    discountsEnabled: false,
     products,
     discounts,
   };
 };
 
-let publishedConfig = normalizeStoreConfig(readStored(storeConfigKey) || defaultStoreConfig);
-let draftConfig = normalizeStoreConfig(readStored(adminDraftKey) || publishedConfig);
-let adminAuthenticated = false;
+let publishedConfig = normalizeStoreConfig(defaultStoreConfig);
+let draftConfig = cloneConfig(publishedConfig);
+let checkoutProductId = "";
+let checkoutTrigger = null;
+let adminSetupMode = false;
 
-const getProductConfig = (name) => publishedConfig.products.find((product) => product.name === name) || publishedConfig.products[0];
-
-const getDiscountMap = () => new Map(
-  publishedConfig.discounts
-    .filter((discount) => discount.active)
-    .map((discount) => [discount.code.toLowerCase(), Number(discount.rate) / 100]),
-);
-
-const applyStoreConfig = (config) => {
-  const releaseTitle = document.querySelector("#release-title");
-  if (releaseTitle) releaseTitle.textContent = config.releaseTitle;
-
-  const instagram = document.querySelector(".social-links a[href*='instagram']");
-  if (instagram) instagram.href = config.instagramUrl;
-
-  document.querySelectorAll("[data-product-card]").forEach((card) => {
-    const product = config.products.find((item) => item.id === card.dataset.productId);
-    if (!product) return;
-    const title = card.querySelector("h3");
-    const price = card.querySelector("[data-product-price], .product-price");
-    const stock = card.querySelector("[data-product-stock]");
-    const buy = card.querySelector("[data-checkout-open]");
-    const media = card.querySelector("[data-product-carousel]");
-    if (title) title.textContent = product.name;
-    if (price) price.textContent = "S/ " + product.price.toFixed(2);
-    if (stock) {
-      stock.textContent = product.stock === null ? "" : product.stock > 0 ? `${product.stock} disponibles` : "Agotado";
-    }
-    if (buy) {
-      buy.dataset.product = product.name;
-      buy.disabled = product.stock !== null && product.stock <= 0;
-      buy.textContent = product.stock !== null && product.stock <= 0 ? "Agotado" : "Comprar";
-    }
-    if (media) media.setAttribute("aria-label", `${product.name} front and back views`);
-    card.dataset.title = product.name;
-    card.classList.toggle("sold-out", product.stock !== null && product.stock <= 0);
-  });
-};
-
-const updateCheckoutPrice = () => {
-  const code = discountCodeInput?.value.trim().toLowerCase() || "";
-  const product = getProductConfig(checkoutProduct?.value || "");
-  const discountRate = getDiscountMap().get(code);
-  const applied = discountRate !== undefined;
-  const price = applied ? product.price * (1 - discountRate) : product.price;
-  if (checkoutPrice) checkoutPrice.value = "S/ " + price.toFixed(2);
-  if (discountStatus) {
-    discountStatus.textContent = code && !applied
-      ? "Código no válido"
-      : applied
-        ? "Descuento aplicado: " + Math.round(discountRate * 100) + "% · S/ " + price.toFixed(2)
-        : "";
-    discountStatus.classList.toggle("is-valid", applied);
-    discountStatus.classList.toggle("is-invalid", Boolean(code) && !applied);
-  }
-  return { code, applied, price };
-};
-
-applyStoreConfig(publishedConfig);
-
-const loadPublicConfig = async () => {
-  try {
-    const response = await fetch("/api/public-config", { credentials: "same-origin", cache: "no-store" });
-    if (!response.ok) throw new Error(`Config request failed: ${response.status}`);
-    publishedConfig = normalizeStoreConfig(await response.json());
-    draftConfig = cloneConfig(publishedConfig);
-    applyStoreConfig(publishedConfig);
-    updateCheckoutPrice();
-  } catch (error) {
-    console.warn("Black Swords backend unavailable; using local defaults.", error);
-  }
-};
-
-loadPublicConfig();
-
-const closeIntro = () => {
-  if (!intro || introClosing || intro.classList.contains("is-hidden")) return;
-  introClosing = true;
-  intro.classList.add("is-closing");
-  window.setTimeout(() => {
-    introVideo?.pause();
-    introBackdropVideo?.pause();
-    intro.classList.remove("needs-audio");
-    intro.classList.add("is-hidden");
-    document.body.classList.remove("intro-active");
-    document.dispatchEvent(new Event("intro:closed"));
-  }, 700);
-};
-
-const primeVideo = (video, { withSound = false } = {}) => {
-  if (!video) return null;
-  video.muted = !withSound;
-  video.defaultMuted = !withSound;
-  video.autoplay = true;
-  video.volume = withSound ? 1 : 0;
-
-  if (withSound) {
-    video.removeAttribute("muted");
-  } else {
-    video.setAttribute("muted", "");
-  }
-
-  video.setAttribute("playsinline", "");
-  return video.play();
-};
-
-const requestIntroAudio = () => {
-  if (!intro || !introVideo || intro.classList.contains("is-hidden")) return;
-  intro.classList.add("needs-audio");
-  introBackdropVideo?.pause();
-  introAudio?.focus();
-};
-
-const playIntroWithAudio = () => {
-  if (!introVideo) return null;
-  intro?.classList.remove("needs-audio");
-  try {
-    introVideo.currentTime = 0;
-    if (introBackdropVideo) introBackdropVideo.currentTime = 0;
-  } catch {}
-  primeVideo(introBackdropVideo)?.catch(() => {});
-  return primeVideo(introVideo, { withSound: true });
-};
-
-if (intro && introVideo) {
-  document.body.classList.add("intro-active");
-
-  const attemptAutoplay = primeVideo(introVideo, { withSound: true });
-  primeVideo(introBackdropVideo)?.catch(() => {});
-
-  if (attemptAutoplay) {
-    attemptAutoplay.catch(requestIntroAudio);
-  }
-
-  introVideo.addEventListener("ended", closeIntro);
-  // Keep the blurred edges on the same scene as the foreground video.
-  introVideo.addEventListener("timeupdate", () => {
-    if (introBackdropVideo?.readyState >= 2 &&
-        Math.abs(introBackdropVideo.currentTime - introVideo.currentTime) > .3) {
-      introBackdropVideo.currentTime = introVideo.currentTime;
-    }
-  });
-  introAudio?.addEventListener("click", () => {
-    playIntroWithAudio()?.catch(requestIntroAudio);
-  });
-  introSkip?.addEventListener("click", closeIntro);
-}
-
-document.querySelectorAll("[data-product-carousel]").forEach((carousel) => {
-  const slides = [...carousel.querySelectorAll("[data-gallery-slide]")];
-  const count = carousel.querySelector("[data-gallery-count]");
-  let current = 0;
-  let visible = false;
-  let hovered = false;
-  let timer = null;
-
-  const showSlide = (next) => {
-    current = (next + slides.length) % slides.length;
-    slides.forEach((slide, index) => {
-      const active = index === current;
-      slide.classList.toggle("is-active", active);
-      slide.setAttribute("aria-hidden", String(!active));
-    });
-    count.textContent = `${current + 1} / ${slides.length}`;
-    count.setAttribute("aria-label", `Image ${current + 1} of ${slides.length}`);
-  };
-
-  const restartTimer = () => {
-    clearInterval(timer);
-    timer = null;
-    if (!visible || hovered || document.hidden || document.body.classList.contains("intro-active") ||
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    timer = window.setInterval(() => showSlide(current + 1), 5000);
-  };
-
-  carousel.querySelector("[data-gallery-prev]")?.addEventListener("click", () => {
-    showSlide(current - 1);
-    restartTimer();
-  });
-  carousel.querySelector("[data-gallery-next]")?.addEventListener("click", () => {
-    showSlide(current + 1);
-    restartTimer();
-  });
-
-  if (window.matchMedia("(hover: hover)").matches) {
-    carousel.addEventListener("mouseenter", () => { hovered = true; restartTimer(); });
-    carousel.addEventListener("mouseleave", () => { hovered = false; restartTimer(); });
-  }
-
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      restartTimer();
-    }, { threshold: .25 }).observe(carousel);
-  } else {
-    visible = true;
-    restartTimer();
-  }
-
-  document.addEventListener("visibilitychange", restartTimer);
-  document.addEventListener("intro:closed", restartTimer);
-});
-
-const openCheckout = (product, trigger) => {
-  if (!checkoutModal || !checkoutForm || !checkoutProduct) return;
-  checkoutTrigger = trigger || null;
-  checkoutForm.reset();
-  checkoutProduct.value = product;
-  updateCheckoutPrice();
-  checkoutModal.classList.add("is-open");
-  checkoutModal.setAttribute("aria-hidden", "false");
-  document.body.classList.add("checkout-active");
-  checkoutModal.querySelector("input[name='size']")?.focus();
-};
-
-const closeCheckout = () => {
-  if (!checkoutModal) return;
-  checkoutModal.classList.remove("is-open");
-  checkoutModal.setAttribute("aria-hidden", "true");
-  document.body.classList.remove("checkout-active");
-  checkoutTrigger?.focus();
-};
-
-document.querySelectorAll("[data-checkout-open]").forEach((button) => {
-  button.addEventListener("click", () => {
-    openCheckout(button.dataset.product || "Black Swords", button);
-  });
-});
-
-document.querySelectorAll(".product-card").forEach((card) => {
-  card.addEventListener("click", (event) => {
-    if (event.target.closest("button, a, input, select, textarea, label")) return;
-
-    const button = card.querySelector("[data-checkout-open]");
-    openCheckout(button?.dataset.product || card.dataset.title || "Black Swords", button);
-  });
-});
-
-checkoutClose?.addEventListener("click", closeCheckout);
-discountCodeInput?.addEventListener("input", updateCheckoutPrice);
-
-checkoutModal?.addEventListener("click", (event) => {
-  if (event.target === checkoutModal) closeCheckout();
-});
-
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && checkoutModal?.classList.contains("is-open")) {
-    closeCheckout();
-  }
-});
-
-checkoutForm?.addEventListener("submit", (event) => {
-  event.preventDefault();
-
-  const formData = new FormData(checkoutForm);
-  const product = String(formData.get("product") || "").trim();
-  const size = String(formData.get("size") || "").trim();
-  const delivery = String(formData.get("delivery") || "").trim();
-  const address = String(formData.get("address") || "").replace(/\s+/g, " ").trim();
-  const { code, applied, price } = updateCheckoutPrice();
-
-  if (!product || !size || !delivery || !address) {
-    checkoutForm.reportValidity();
-    return;
-  }
-
-  const message = [
-    "Hola, Black Swords. Quiero realizar este pedido:",
-    `Producto: ${product}`,
-    `Talla: ${size}`,
-    `Lugar de entrega: ${delivery}`,
-    `Dirección o referencia: ${address}`,
-    "Precio: S/ " + price.toFixed(2),
-    "Descuento: " + (applied ? code : "No aplicado"),
-    "Método de pago: Yape",
-    "Por favor, envíenme el código QR de Yape para completar el pago."
-  ].join("\n");
-
-  const paymentWhatsappNumber = publishedConfig.whatsappNumber.replace(/\D/g, "");
-  window.location.href = `https://wa.me/${paymentWhatsappNumber}?text=${encodeURIComponent(message)}`;
-});
+const getProductConfig = (id) => publishedConfig.products.find((product) => product.id === id) || null;
 
 const setAdminStatus = (message, state = "") => {
   if (!adminStatus) return;
@@ -393,18 +132,233 @@ const setAuthStatus = (message, state = "") => {
   adminAuthStatus.classList.toggle("is-invalid", state === "invalid");
 };
 
-const createAdminField = ({ label, value = "", type = "text", className = "", placeholder = "", dataset = {} }) => {
+const updateGallery = (card, productId, nextIndex = 0) => {
+  const slides = [...card.querySelectorAll("[data-gallery-slide]")];
+  const count = card.querySelector("[data-gallery-count]");
+  const sources = gallerySources[productId] || [];
+  const state = card._galleryState || { current: 0 };
+  state.current = sources.length ? (nextIndex + sources.length) % sources.length : 0;
+  card._galleryState = state;
+  slides.forEach((slide, index) => {
+    const source = sources[index];
+    if (source) {
+      slide.src = source.src;
+      slide.alt = `${getProductConfig(productId)?.name || productId}, ${source.view}`;
+      slide.removeAttribute("hidden");
+    } else {
+      slide.setAttribute("hidden", "");
+    }
+    const active = index === state.current;
+    slide.classList.toggle("is-active", active);
+    slide.setAttribute("aria-hidden", String(!active));
+  });
+  if (count) {
+    count.textContent = `${state.current + 1} / ${sources.length}`;
+    count.setAttribute("aria-label", `Imagen ${state.current + 1} de ${sources.length}`);
+  }
+};
+
+const restartGalleryTimer = (card) => {
+  const state = card._galleryState;
+  if (!state) return;
+  clearInterval(state.timer);
+  state.timer = null;
+  if (!state.visible || state.hovered || document.hidden
+      || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if ((gallerySources[card.dataset.productId] || []).length < 2) return;
+  state.timer = window.setInterval(() => {
+    updateGallery(card, card.dataset.productId, state.current + 1);
+  }, 5000);
+};
+
+const initGallery = (card) => {
+  const state = { current: 0, visible: false, hovered: false, timer: null };
+  card._galleryState = state;
+  card.querySelector("[data-gallery-prev]")?.addEventListener("click", () => {
+    updateGallery(card, card.dataset.productId, state.current - 1);
+    restartGalleryTimer(card);
+  });
+  card.querySelector("[data-gallery-next]")?.addEventListener("click", () => {
+    updateGallery(card, card.dataset.productId, state.current + 1);
+    restartGalleryTimer(card);
+  });
+  if (window.matchMedia("(hover: hover)").matches) {
+    card.addEventListener("mouseenter", () => { state.hovered = true; restartGalleryTimer(card); });
+    card.addEventListener("mouseleave", () => { state.hovered = false; restartGalleryTimer(card); });
+  }
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      state.visible = entry.isIntersecting;
+      restartGalleryTimer(card);
+    }, { threshold: 0.25 }).observe(card);
+  } else {
+    state.visible = true;
+    restartGalleryTimer(card);
+  }
+  document.addEventListener("visibilitychange", () => restartGalleryTimer(card));
+};
+
+const updateProductCard = (card, productId, resetGallery = true) => {
+  const product = getProductConfig(productId);
+  if (!product) return;
+  card.dataset.productId = product.id;
+  card.dataset.title = product.name;
+  card.querySelector("[data-product-name]")?.replaceChildren(document.createTextNode(product.name));
+  const price = card.querySelector("[data-product-price]");
+  const stock = card.querySelector("[data-product-stock]");
+  const buy = card.querySelector("[data-checkout-open]");
+  const select = card.querySelector("[data-variant-select]");
+  if (price) price.textContent = `S/ ${product.price.toFixed(2)}`;
+  if (stock) stock.textContent = product.stock === null ? "" : product.stock > 0 ? `${product.stock} disponibles` : "Agotado";
+  if (buy) {
+    buy.dataset.productId = product.id;
+    buy.disabled = product.stock !== null && product.stock <= 0;
+    buy.textContent = product.stock !== null && product.stock <= 0 ? "Agotado" : "Comprar";
+  }
+  if (select && select.value !== product.id) select.value = product.id;
+  card.classList.toggle("sold-out", product.stock !== null && product.stock <= 0);
+  card.querySelector("[data-product-carousel]")?.setAttribute("aria-label", `${product.name}, vistas`);
+  updateGallery(card, product.id, resetGallery ? 0 : card._galleryState?.current || 0);
+};
+
+const applyStoreConfig = (config) => {
+  const normalized = normalizeStoreConfig(config);
+  const releaseTitle = document.querySelector("#release-title");
+  if (releaseTitle) releaseTitle.textContent = normalized.releaseTitle;
+  document.querySelectorAll("[data-instagram-link]").forEach((link) => {
+    link.href = normalized.instagramUrl;
+  });
+  document.querySelectorAll("[data-tiktok-link]").forEach((link) => {
+    link.hidden = !normalized.tiktokUrl;
+    if (normalized.tiktokUrl) link.href = normalized.tiktokUrl;
+  });
+  document.querySelectorAll("[data-checkout-delivery-note]").forEach((note) => {
+    note.textContent = `${normalized.deliveryNote}.`;
+  });
+  document.querySelectorAll("[data-product-card]").forEach((card) => {
+    const selectedId = card.dataset.cardId === "venom"
+      ? card.querySelector("[data-variant-select]")?.value || "venom-og"
+      : card.dataset.cardId;
+    updateProductCard(card, selectedId);
+  });
+  updateCheckoutPrice();
+};
+
+const loadPublicConfig = async () => {
+  try {
+    const response = await fetch("/api/public-config", { credentials: "same-origin", cache: "no-store" });
+    if (!response.ok) throw new Error(`Config request failed: ${response.status}`);
+    publishedConfig = normalizeStoreConfig(await response.json());
+    draftConfig = cloneConfig(publishedConfig);
+    applyStoreConfig(publishedConfig);
+  } catch (error) {
+    console.warn("Black Swords backend unavailable; using local Spider-Man defaults.", error);
+  }
+};
+
+const updateCheckoutPrice = () => {
+  const product = getProductConfig(checkoutProductId);
+  if (checkoutPriceInput) checkoutPriceInput.value = product ? `S/ ${product.price.toFixed(2)}` : "S/ 129.00";
+  return product;
+};
+
+const updateDeliveryFields = () => {
+  if (!checkoutDelivery || !checkoutAddress) return;
+  const isPickup = checkoutDelivery.value === "Recojo coordinado";
+  checkoutAddress.required = !isPickup;
+  checkoutAddress.placeholder = isPickup
+    ? "No es necesario para recojo coordinado"
+    : checkoutDelivery.value === "Envío a provincias"
+      ? "Ciudad o provincia, dirección o referencia"
+      : "Distrito, dirección o punto de entrega";
+  if (isPickup) checkoutAddress.value = "";
+  if (checkoutDeliveryNote) {
+    checkoutDeliveryNote.textContent = checkoutDelivery.value
+      ? publishedConfig.deliveryNote + "."
+      : "Selecciona una modalidad de entrega.";
+  }
+};
+
+const openCheckout = (productId, trigger) => {
+  const product = getProductConfig(productId);
+  if (!product || (product.stock !== null && product.stock <= 0)) return;
+  checkoutTrigger = trigger || null;
+  checkoutProductId = product.id;
+  checkoutForm?.reset();
+  if (checkoutProductIdInput) checkoutProductIdInput.value = product.id;
+  if (checkoutProductInput) checkoutProductInput.value = product.name;
+  updateCheckoutPrice();
+  updateDeliveryFields();
+  checkoutModal?.classList.add("is-open");
+  checkoutModal?.setAttribute("aria-hidden", "false");
+  document.body.classList.add("checkout-active");
+  checkoutModal?.querySelector("input[name='size']")?.focus();
+};
+
+const closeCheckout = () => {
+  if (!checkoutModal) return;
+  checkoutModal.classList.remove("is-open");
+  checkoutModal.setAttribute("aria-hidden", "true");
+  document.body.classList.remove("checkout-active");
+  checkoutTrigger?.focus();
+};
+
+document.querySelectorAll("[data-product-card]").forEach((card) => {
+  initGallery(card);
+  card.querySelector("[data-variant-select]")?.addEventListener("change", (event) => {
+    updateProductCard(card, event.target.value);
+  });
+  card.querySelector("[data-checkout-open]")?.addEventListener("click", () => {
+    openCheckout(card.dataset.productId, card.querySelector("[data-checkout-open]"));
+  });
+  card.addEventListener("click", (event) => {
+    if (event.target.closest("button, a, input, select, textarea, label")) return;
+    openCheckout(card.dataset.productId, card.querySelector("[data-checkout-open]"));
+  });
+});
+
+checkoutClose?.addEventListener("click", closeCheckout);
+checkoutDelivery?.addEventListener("change", updateDeliveryFields);
+checkoutModal?.addEventListener("click", (event) => {
+  if (event.target === checkoutModal) closeCheckout();
+});
+
+checkoutForm?.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const formData = new FormData(checkoutForm);
+  const product = getProductConfig(String(formData.get("product-id") || checkoutProductId));
+  const size = String(formData.get("size") || "").trim();
+  const delivery = String(formData.get("delivery") || "").trim();
+  const rawAddress = String(formData.get("address") || "").replace(/s+/g, " ").trim();
+  const address = delivery === "Recojo coordinado" ? "No aplica, recojo coordinado" : rawAddress;
+  if (!product || !size || !delivery || (!address && delivery !== "Recojo coordinado")) {
+    checkoutForm.reportValidity();
+    return;
+  }
+  const message = [
+    `Hola, Black Swords. Quiero pedir ${product.name} del drop Spider-Man.`,
+    `Talla: ${size}`,
+    `Precio de la prenda: S/ ${product.price.toFixed(2)}`,
+    `Entrega: ${delivery}`,
+    `Datos de entrega: ${address}`,
+    `Costo de envío: ${publishedConfig.deliveryNote}`,
+    "Quisiera coordinar el pago por Yape.",
+  ].join("\n");
+  const number = publishedConfig.whatsappNumber.replace(/D/g, "");
+  window.location.href = `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+});
+
+const createAdminField = ({ label, value = "", type = "text", placeholder = "", dataset = {}, readOnly = false }) => {
   const wrapper = document.createElement("label");
-  wrapper.className = `admin-field ${className}`.trim();
+  wrapper.className = "admin-field";
   const caption = document.createElement("span");
   caption.textContent = label;
   const input = document.createElement("input");
   input.type = type;
   input.value = value;
   input.placeholder = placeholder;
-  Object.entries(dataset).forEach(([key, dataValue]) => {
-    input.dataset[key] = dataValue;
-  });
+  input.readOnly = readOnly;
+  Object.entries(dataset).forEach(([key, dataValue]) => { input.dataset[key] = dataValue; });
   wrapper.append(caption, input);
   return wrapper;
 };
@@ -416,6 +370,12 @@ const renderAdminProductList = (config) => {
     const row = document.createElement("div");
     row.className = "admin-product-row";
     row.dataset.productId = product.id;
+    const priceField = createAdminField({
+      label: "Precio",
+      value: `S/ ${product.price.toFixed(2)}`,
+      readOnly: true,
+      dataset: { adminProductPrice: "" },
+    });
     const stockField = createAdminField({
       label: "Stock (unidades)",
       value: product.stock === null ? "" : product.stock,
@@ -431,8 +391,8 @@ const renderAdminProductList = (config) => {
       stockInput.setAttribute("aria-label", `Stock de ${product.name}`);
     }
     row.append(
-      createAdminField({ label: "Producto", value: product.name, dataset: { adminProductName: "" } }),
-      createAdminField({ label: "Precio (S/)", value: product.price.toFixed(2), type: "number", dataset: { adminProductPrice: "" } }),
+      createAdminField({ label: "Opción", value: product.name, readOnly: true, dataset: { adminProductName: "" } }),
+      priceField,
       stockField,
     );
     adminProductList.append(row);
@@ -454,7 +414,7 @@ const renderAdminDiscountList = (config) => {
     active.checked = discount.active;
     active.dataset.adminDiscountActive = "";
     const activeText = document.createElement("span");
-    activeText.textContent = "Activo";
+    activeText.textContent = "Registro activo";
     activeLabel.append(active, activeText);
     const remove = document.createElement("button");
     remove.className = "admin-remove-button";
@@ -472,10 +432,14 @@ const renderAdminForm = (config) => {
   renderAdminDiscountList(normalized);
   const releaseTitle = document.querySelector("[data-admin-release-title]");
   const instagram = document.querySelector("[data-admin-instagram]");
+  const tiktok = document.querySelector("[data-admin-tiktok]");
   const whatsapp = document.querySelector("[data-admin-whatsapp]");
+  const deliveryNote = document.querySelector("[data-admin-delivery-note]");
   if (releaseTitle) releaseTitle.value = normalized.releaseTitle;
   if (instagram) instagram.value = normalized.instagramUrl;
+  if (tiktok) tiktok.value = normalized.tiktokUrl;
   if (whatsapp) whatsapp.value = normalized.whatsappNumber;
+  if (deliveryNote) deliveryNote.value = normalized.deliveryNote;
   draftConfig = normalized;
 };
 
@@ -483,7 +447,7 @@ const readAdminForm = () => {
   const products = [...(adminProductList?.querySelectorAll(".admin-product-row") || [])].map((row) => ({
     id: row.dataset.productId,
     name: row.querySelector("[data-admin-product-name]")?.value || "",
-    price: Number(row.querySelector("[data-admin-product-price]")?.value),
+    price: 129,
     stock: row.querySelector("[data-admin-product-stock]")?.value || null,
   }));
   const discounts = [...(adminDiscountList?.querySelectorAll(".admin-discount-row") || [])].map((row) => ({
@@ -492,11 +456,14 @@ const readAdminForm = () => {
     active: row.querySelector("[data-admin-discount-active]")?.checked !== false,
   }));
   return normalizeStoreConfig({
+    catalogVersion: defaultStoreConfig.catalogVersion,
     products,
     discounts,
     releaseTitle: document.querySelector("[data-admin-release-title]")?.value,
     instagramUrl: document.querySelector("[data-admin-instagram]")?.value,
+    tiktokUrl: document.querySelector("[data-admin-tiktok]")?.value,
     whatsappNumber: document.querySelector("[data-admin-whatsapp]")?.value,
+    deliveryNote: document.querySelector("[data-admin-delivery-note]")?.value,
   });
 };
 
@@ -520,7 +487,7 @@ const saveAdminDraft = () => {
 };
 
 const publishAdminChanges = async () => {
-  if (!window.confirm("¿Dar OK y publicar estos cambios en esta tienda?")) return;
+  if (!window.confirm("¿Dar OK y publicar estos cambios en la tienda?")) return;
   const config = readAdminForm();
   try {
     const response = await fetch("/api/admin/config", {
@@ -534,14 +501,11 @@ const publishAdminChanges = async () => {
     publishedConfig = normalizeStoreConfig(payload.config || config);
     draftConfig = cloneConfig(publishedConfig);
     applyStoreConfig(publishedConfig);
-    updateCheckoutPrice();
     setAdminStatus("Cambios publicados en la base de datos.", "valid");
   } catch (error) {
     setAdminStatus(error.message || "Backend no disponible.", "invalid");
   }
 };
-
-let adminSetupMode = false;
 
 const showAdminAuth = async () => {
   let isSetup = false;
@@ -566,15 +530,13 @@ const showAdminAuth = async () => {
 };
 
 const showAdminDashboard = () => {
-  adminAuthenticated = true;
   adminAuthView.hidden = true;
   adminDashboard.hidden = false;
   fetch("/api/admin/config", { credentials: "same-origin", cache: "no-store" })
     .then(async (response) => {
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.error || "No se pudo cargar la configuración.");
-      draftConfig = normalizeStoreConfig(payload);
-      renderAdminForm(draftConfig);
+      renderAdminForm(payload);
       setAdminStatus("Configuración cargada desde la base de datos.");
     })
     .catch((error) => {
@@ -615,11 +577,9 @@ adminAuthForm?.addEventListener("submit", async (event) => {
     setAuthStatus("Usa un ID de 3 caracteres y una contraseña de 8 como mínimo.", "invalid");
     return;
   }
-  if (adminSetupMode) {
-    if (password !== confirmPassword) {
-      setAuthStatus("Las contraseñas no coinciden.", "invalid");
-      return;
-    }
+  if (adminSetupMode && password !== confirmPassword) {
+    setAuthStatus("Las contraseñas no coinciden.", "invalid");
+    return;
   }
   try {
     const response = await fetch("/api/admin/auth", {
@@ -637,10 +597,9 @@ adminAuthForm?.addEventListener("submit", async (event) => {
   }
 });
 
-adminForm?.addEventListener("input", () => {
+document.querySelector("[data-admin-form]")?.addEventListener("input", () => {
   setAdminStatus("Cambios sin guardar.");
 });
-
 adminDraftButton?.addEventListener("click", () => { saveAdminDraft().catch(() => {}); });
 adminPublishButton?.addEventListener("click", publishAdminChanges);
 adminLogout?.addEventListener("click", async () => {
@@ -650,14 +609,13 @@ adminLogout?.addEventListener("click", async () => {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ action: "logout" }),
   }).catch(() => {});
-  adminAuthenticated = false;
   showAdminAuth();
 });
 adminAddDiscount?.addEventListener("click", () => {
   const current = readAdminForm();
   current.discounts.push({ code: "", rate: 10, active: true });
   renderAdminDiscountList(current);
-  setAdminStatus("Nuevo código pendiente de guardar.");
+  setAdminStatus("Nuevo registro pendiente de guardar.");
 });
 adminDiscountList?.addEventListener("click", (event) => {
   const removeButton = event.target.closest("[data-admin-remove-discount]");
@@ -667,5 +625,10 @@ adminDiscountList?.addEventListener("click", (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && adminModal?.classList.contains("is-open")) closeAdmin();
+  if (event.key !== "Escape") return;
+  if (checkoutModal?.classList.contains("is-open")) closeCheckout();
+  if (adminModal?.classList.contains("is-open")) closeAdmin();
 });
+
+applyStoreConfig(publishedConfig);
+loadPublicConfig();

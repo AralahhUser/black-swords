@@ -1,13 +1,19 @@
-﻿<!doctype html>
-<html lang="en">
+<!doctype html>
+<html lang="es-PE">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Black Swords | New DBZ Release</title>
+    <title>Black Swords | Drop Spider-Man</title>
     <meta
       name="description"
-      content="Black Swords presents the New DBZ Release: Gohan Pump Cover, Trunkz Pump Cover and Super Broly Pump Cover."
+      content="Black Swords presenta su nuevo drop Spider-Man: Spider OG, Venom y Black Suit."
     />
+    <meta property="og:title" content="Black Swords | Drop Spider-Man" />
+    <meta property="og:description" content="Tres diseños. Cuatro opciones. El nuevo drop de Black Swords." />
+    <meta property="og:url" content="https://black-swords.vercel.app/" />
+    <meta property="og:image" content="https://black-swords.vercel.app/assets/spiderman-cover.png" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -17,279 +23,281 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <div class="intro-screen" data-intro>
-      <div class="intro-backdrop" aria-hidden="true"></div>
-      <video class="intro-video-backdrop" data-intro-backdrop-video autoplay muted loop playsinline preload="auto" aria-hidden="true">
-        <source src="./assets/black-swords-intro-definitive-mobile.mp4" type="video/mp4" media="(max-width: 620px)" />
-        <source src="./assets/black-swords-intro-definitive.mp4" type="video/mp4" />
-      </video>
-      <video class="intro-video" data-intro-video autoplay playsinline preload="auto">
-        <source src="./assets/black-swords-intro-definitive-mobile.mp4" type="video/mp4" media="(max-width: 620px)" />
-        <source src="./assets/black-swords-intro-definitive.mp4" type="video/mp4" />
-      </video>
-      <button class="intro-audio-gate" data-intro-audio type="button" lang="es">Ingresar a la página</button>
-      <button class="intro-skip" data-intro-skip type="button">Skip</button>
-    </div>
     <div class="site-shell">
-    <div class="noise" aria-hidden="true"></div>
-    <header class="site-header">
-      <nav class="main-nav" aria-label="Main navigation">
-        <a href="#drop">shop</a>
-        <a href="#drop">collections</a>
-      </nav>
-      <a class="brand" href="#top" aria-label="Back to Black Swords home">
-        <span class="brand-mark"><img src="./assets/black-swords-logo-transparent.png" alt="" width="859" height="409" /></span>
-      </a>
-      <a class="cart-link" href="#drop" lang="es" aria-label="Comprar productos">Comprar</a>
-    </header>
+      <header class="site-header">
+        <nav class="main-nav" aria-label="Navegación principal">
+          <a href="#drop">Shop</a>
+          <a data-instagram-link href="https://www.instagram.com/blackswords_official/" target="_blank" rel="noopener">Instagram</a>
+        </nav>
+        <a class="brand" href="#top" aria-label="Volver al inicio de Black Swords">
+          <span class="brand-mark">
+            <img src="./assets/black-swords-logo-transparent.png" alt="Black Swords" width="859" height="409" />
+          </span>
+        </a>
+        <a class="cart-link" href="#drop" lang="es" aria-label="Ver prendas y comprar">Comprar</a>
+      </header>
 
-    <main id="top">
-      <section class="hero-section">
-        <div class="hero-bg" aria-hidden="true"></div>
-        <h1 class="cover-heading" id="release-title">New DBZ Release</h1>
-        <div class="hero-footer">
-          <div class="social-links">
-            <a href="https://www.instagram.com/blackswords_official/" target="_blank" rel="noopener">Instagram</a>
-            <a href="#drop">TikTok</a>
+      <main id="top">
+        <section class="hero-section" aria-labelledby="release-title">
+          <div class="hero-art">
+            <img
+              src="./assets/spiderman-cover.png"
+              alt="Modelos usando la colección Black Swords x Spider-Man en una azotea nocturna"
+              width="1536"
+              height="1024"
+              fetchpriority="high"
+              decoding="async"
+            />
           </div>
-          <a class="scroll-cue" href="#drop" aria-label="Explore the DBZ release"></a>
-          <span>© 2026 Black Swords</span>
-        </div>
-      </section>
-
-      <section id="drop" class="drop-section" aria-labelledby="release-title">
-        <div class="drop-group dbz-group">
-          <div class="group-heading">
-            <p class="kicker">Main collection</p>
-            <span>3 pieces</span>
+          <div class="hero-content">
+          <p class="eyebrow">Black Swords × Spider-Man</p>
+            <h1 id="release-title">Nuevo drop</h1>
+            <p class="hero-copy">Tres diseños. Cuatro opciones. Una nueva forma de vestir la oscuridad.</p>
+            <a class="hero-cta" href="#drop">Ver el drop</a>
           </div>
-          <div class="product-grid dbz-grid">
-            <article class="product-card" data-product-card data-product-id="trunkz" data-title="Trunkz Pump Cover">
-              <div class="product-media" data-product-carousel aria-label="Trunkz Pump Cover front and back views">
-                <img class="gallery-slide is-active" data-gallery-slide src="./assets/future-trunkz-front.jpeg" alt="Trunkz Pump Cover, front view" width="1024" height="1536" loading="lazy" draggable="false" />
-                <img class="gallery-slide" data-gallery-slide src="./assets/future-trunkz-back.jpeg" alt="Trunkz Pump Cover, back view" width="1024" height="1536" loading="lazy" draggable="false" aria-hidden="true" />
-                <span>DBZ</span>
-                <div class="gallery-controls">
-                  <button class="gallery-arrow" data-gallery-prev type="button" aria-label="Previous Trunkz Pump Cover view">&#8592;</button>
-                  <output class="gallery-count" data-gallery-count aria-label="Image 1 of 2">1 / 2</output>
-                  <button class="gallery-arrow" data-gallery-next type="button" aria-label="Next Trunkz Pump Cover view">&#8594;</button>
-                </div>
-              </div>
-              <div class="product-info">
-                <h3>Trunkz Pump Cover</h3>
-                <p class="product-price">S/ 129.00</p>
-                <p class="product-stock" data-product-stock></p>
-                <button class="product-buy" data-checkout-open data-product="Trunkz Pump Cover" lang="es" type="button">Comprar</button>
-              </div>
-            </article>
-            <article class="product-card" data-product-card data-product-id="gohan" data-title="Gohan Pump Cover">
-              <div class="product-media" data-product-carousel aria-label="Gohan Pump Cover front and back views">
-                <img class="gallery-slide is-active" data-gallery-slide src="./assets/future-gohan-front.jpeg" alt="Gohan Pump Cover, front view" width="1024" height="1536" loading="lazy" draggable="false" />
-                <img class="gallery-slide" data-gallery-slide src="./assets/future-gohan-back.jpeg" alt="Gohan Pump Cover, back view" width="1024" height="1536" loading="lazy" draggable="false" aria-hidden="true" />
-                <span>DBZ</span>
-                <div class="gallery-controls">
-                  <button class="gallery-arrow" data-gallery-prev type="button" aria-label="Previous Gohan Pump Cover view">&#8592;</button>
-                  <output class="gallery-count" data-gallery-count aria-label="Image 1 of 2">1 / 2</output>
-                  <button class="gallery-arrow" data-gallery-next type="button" aria-label="Next Gohan Pump Cover view">&#8594;</button>
-                </div>
-              </div>
-              <div class="product-info">
-                <h3>Gohan Pump Cover</h3>
-                <p class="product-price">S/ 129.00</p>
-                <p class="product-stock" data-product-stock></p>
-                <button class="product-buy" data-checkout-open data-product="Gohan Pump Cover" lang="es" type="button">Comprar</button>
-              </div>
-            </article>
-            <article class="product-card" data-product-card data-product-id="broly" data-title="Super Broly Pump Cover">
-              <div class="product-media" data-product-carousel aria-label="Super Broly Pump Cover front and back views">
-                <img class="gallery-slide is-active" data-gallery-slide src="./assets/super-broly-front.jpeg" alt="Super Broly Pump Cover, front view" width="1024" height="1536" loading="lazy" draggable="false" />
-                <img class="gallery-slide" data-gallery-slide src="./assets/super-broly-back.jpeg" alt="Super Broly Pump Cover, back view" width="1024" height="1536" loading="lazy" draggable="false" aria-hidden="true" />
-                <span>DBZ</span>
-                <div class="gallery-controls">
-                  <button class="gallery-arrow" data-gallery-prev type="button" aria-label="Previous Super Broly Pump Cover view">&#8592;</button>
-                  <output class="gallery-count" data-gallery-count aria-label="Image 1 of 2">1 / 2</output>
-                  <button class="gallery-arrow" data-gallery-next type="button" aria-label="Next Super Broly Pump Cover view">&#8594;</button>
-                </div>
-              </div>
-              <div class="product-info">
-                <h3>Super Broly Pump Cover</h3>
-                <p class="product-price">S/ 129.00</p>
-                <p class="product-stock" data-product-stock></p>
-                <button class="product-buy" data-checkout-open data-product="Super Broly Pump Cover" lang="es" type="button">Comprar</button>
-              </div>
-            </article>
-          </div>
-        </div>
-      </section>
-    </main>
+        </section>
 
-    <div class="checkout-modal" data-checkout-modal lang="es" aria-hidden="true">
-      <div class="checkout-panel" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
-        <button class="checkout-close" data-checkout-close type="button">Cerrar</button>
-        <p class="kicker">Pago con Yape</p>
-        <h2 id="checkout-title">Finalizar pedido</h2>
-        <form class="checkout-form" data-checkout-form>
-          <label class="checkout-field">
-            <span>Producto</span>
-            <input data-checkout-product name="product" type="text" readonly />
-          </label>
-
-          <label class="checkout-field">
-            <span>Precio</span>
-            <input data-checkout-price name="price" type="text" value="S/ 129.00" readonly />
-          </label>
-
-          <label class="checkout-field">
-            <span>Código de descuento (opcional)</span>
-            <input data-discount-code name="discount" type="text" placeholder="Ingresa tu código" autocomplete="off" />
-            <small class="discount-status" data-discount-status aria-live="polite"></small>
-          </label>
-
-          <fieldset class="checkout-field">
-            <legend>Talla</legend>
-            <div class="size-options">
-              <label class="size-option">
-                <input name="size" type="radio" value="F" required />
-                <span>Talla F</span>
-              </label>
-              <label class="size-option">
-                <input name="size" type="radio" value="+Z" />
-                <span>Talla +Z</span>
-              </label>
-            </div>
-          </fieldset>
-
-          <label class="checkout-field">
-            <span>Lugar de entrega</span>
-            <select name="delivery" data-checkout-delivery required>
-              <option value="">Elegir entrega</option>
-              <option value="Recojo coordinado">Recojo coordinado</option>
-              <option value="Entrega en Lima Metropolitana">Entrega en Lima Metropolitana</option>
-              <option value="Envío a provincias">Envío a provincias</option>
-            </select>
-          </label>
-
-          <label class="checkout-field">
-            <span>Dirección o referencia</span>
-            <textarea name="address" data-checkout-address rows="3" placeholder="Distrito, dirección o punto de entrega" required></textarea>
-          </label>
-
-          <label class="checkout-field">
-            <span>Método de pago</span>
-            <input name="payment" type="text" value="Yape" readonly />
-          </label>
-
-          <button class="checkout-submit" type="submit">Enviar por WhatsApp</button>
-          <p class="checkout-note">Solicita el código QR de Yape por WhatsApp al +51 947 178 845.</p>
-        </form>
-      </div>
-    </div>
-
-    <section class="closing-statement" lang="es" aria-labelledby="closing-statement-title">
-      <p class="closing-statement-title" id="closing-statement-title">Porque incluso en el abismo más profundo, existe un propósito para aquel que se atreve a buscarlo.</p>
-      <p class="closing-statement-subtitle">Esta es la travesía de BLACK SWORDS.</p>
-    </section>
-
-    <footer class="site-footer">
-      <span>Black Swords</span>
-      <span>© 2026</span>
-      <a class="admin-link" href="#admin" data-admin-open>Admin</a>
-    </footer>
-
-    <div class="admin-modal" data-admin-modal lang="es" aria-hidden="true">
-      <div class="admin-panel" role="dialog" aria-modal="true" aria-labelledby="admin-title">
-        <button class="admin-close" data-admin-close type="button">Cerrar</button>
-        <div class="admin-auth-view" data-admin-auth-view>
-          <p class="kicker">Control panel</p>
-          <h2 id="admin-title">Administrador</h2>
-          <p class="admin-auth-copy" data-admin-auth-copy>Configura el acceso para administrar la tienda.</p>
-          <form class="admin-auth-form" data-admin-auth-form>
-            <label class="admin-field">
-              <span>ID</span>
-              <input data-admin-id name="admin-id" type="text" autocomplete="username" required />
-            </label>
-            <label class="admin-field">
-              <span>Contraseña</span>
-              <input data-admin-password name="admin-password" type="password" autocomplete="current-password" required />
-            </label>
-            <label class="admin-field admin-confirm-field" data-admin-confirm-field>
-              <span>Confirmar contraseña</span>
-              <input data-admin-confirm name="admin-confirm" type="password" autocomplete="new-password" />
-            </label>
-            <button class="admin-submit" data-admin-auth-submit type="submit">Crear acceso</button>
-            <p class="admin-status" data-admin-auth-status aria-live="polite"></p>
-          </form>
-        </div>
-
-        <div class="admin-dashboard" data-admin-dashboard hidden>
-          <div class="admin-heading">
+        <section id="drop" class="drop-section" aria-labelledby="drop-title">
+          <div class="section-heading">
             <div>
-              <p class="kicker">Control panel</p>
-              <h2>Configuración</h2>
+              <p class="kicker">Black Swords × Spider-Man</p>
+              <h2 id="drop-title">Nuevo drop</h2>
             </div>
-            <button class="admin-logout" data-admin-logout type="button">Cerrar sesión</button>
+            <span class="section-count">3 diseños · 4 opciones</span>
           </div>
-          <form class="admin-form" data-admin-form>
-            <section class="admin-section" aria-labelledby="admin-products-title">
-              <div class="admin-section-heading">
-                <div>
-                  <p class="kicker">Catálogo</p>
-                  <h3 id="admin-products-title">Productos</h3>
-                </div>
-                <span>Nombre · precio · stock</span>
-              </div>
-              <div class="admin-product-list" data-admin-product-list></div>
-            </section>
 
-            <section class="admin-section" aria-labelledby="admin-discounts-title">
-              <div class="admin-section-heading">
-                <div>
-                  <p class="kicker">Promociones</p>
-                  <h3 id="admin-discounts-title">Códigos de descuento</h3>
+          <div class="product-grid">
+            <article class="product-card" data-product-card data-card-id="spider-og" data-product-id="spider-og">
+              <div class="product-media" data-product-carousel aria-label="Spider OG, vistas">
+                <img class="gallery-slide is-active" data-gallery-slide src="./assets/spider-og-front.png" alt="Spider OG, frente" width="1024" height="1536" loading="lazy" draggable="false" />
+                <img class="gallery-slide" data-gallery-slide src="./assets/spider-og-back.png" alt="Spider OG, espalda" width="1024" height="1536" loading="lazy" draggable="false" aria-hidden="true" />
+                <span class="product-badge">Spider OG</span>
+                <div class="gallery-controls">
+                  <button class="gallery-arrow" data-gallery-prev type="button" aria-label="Vista anterior de Spider OG">&#8592;</button>
+                  <output class="gallery-count" data-gallery-count aria-label="Imagen 1 de 2">1 / 2</output>
+                  <button class="gallery-arrow" data-gallery-next type="button" aria-label="Vista siguiente de Spider OG">&#8594;</button>
                 </div>
-                <button class="admin-small-button" data-admin-add-discount type="button">Añadir código</button>
               </div>
-              <div class="admin-discount-list" data-admin-discount-list></div>
-            </section>
+              <div class="product-info">
+                <p class="product-collection">Spider-Man</p>
+                <h3 data-product-name>Spider OG</h3>
+                <p class="product-price" data-product-price>S/ 129.00</p>
+                <p class="product-stock" data-product-stock></p>
+                <button class="product-buy" data-checkout-open data-product-id="spider-og" lang="es" type="button">Comprar</button>
+              </div>
+            </article>
 
-            <section class="admin-section" aria-labelledby="admin-page-title">
-              <div class="admin-section-heading">
-                <div>
-                  <p class="kicker">Información</p>
-                  <h3 id="admin-page-title">Página</h3>
+            <article class="product-card" data-product-card data-card-id="venom" data-product-id="venom-og">
+              <div class="product-media" data-product-carousel aria-label="Venom OG, vistas">
+                <img class="gallery-slide is-active" data-gallery-slide src="./assets/venom-og-front.png" alt="Venom OG, frente" width="1024" height="1536" loading="lazy" draggable="false" />
+                <img class="gallery-slide" data-gallery-slide src="./assets/venom-og-back.png" alt="Venom OG, espalda" width="1024" height="1536" loading="lazy" draggable="false" aria-hidden="true" />
+                <span class="product-badge">Venom</span>
+                <div class="gallery-controls">
+                  <button class="gallery-arrow" data-gallery-prev type="button" aria-label="Vista anterior de Venom OG">&#8592;</button>
+                  <output class="gallery-count" data-gallery-count aria-label="Imagen 1 de 2">1 / 2</output>
+                  <button class="gallery-arrow" data-gallery-next type="button" aria-label="Vista siguiente de Venom OG">&#8594;</button>
                 </div>
-                <span>Datos de contacto y portada</span>
               </div>
-              <div class="admin-page-grid">
-                <label class="admin-field">
-                  <span>Título del lanzamiento</span>
-                  <input data-admin-release-title name="release-title" type="text" required />
+              <div class="product-info">
+                <p class="product-collection">Variantes</p>
+                <label class="variant-picker">
+                  <span>Diseño Venom</span>
+                  <select data-variant-select aria-label="Selecciona el diseño Venom">
+                    <option value="venom-og">Venom OG</option>
+                    <option value="venom-spider-man">Venom Spider-Man</option>
+                  </select>
                 </label>
-                <label class="admin-field">
-                  <span>Instagram</span>
-                  <input data-admin-instagram name="instagram" type="url" required />
-                </label>
-                <label class="admin-field">
-                  <span>WhatsApp de pedidos</span>
-                  <input data-admin-whatsapp name="whatsapp" type="tel" inputmode="tel" required />
-                </label>
+                <h3 data-product-name>Venom OG</h3>
+                <p class="product-price" data-product-price>S/ 129.00</p>
+                <p class="product-stock" data-product-stock></p>
+                <button class="product-buy" data-checkout-open data-product-id="venom-og" lang="es" type="button">Comprar</button>
               </div>
-            </section>
+            </article>
 
-            <div class="admin-actions">
-              <p class="admin-status" data-admin-status aria-live="polite">Sin cambios pendientes.</p>
-              <div class="admin-action-buttons">
-                <button class="admin-secondary-button" data-admin-draft type="button">Guardar borrador</button>
-                <button class="admin-publish-button" data-admin-publish type="button">Publicar cambios</button>
+            <article class="product-card" data-product-card data-card-id="black-suit" data-product-id="black-suit">
+              <div class="product-media" data-product-carousel aria-label="Black Suit, vistas">
+                <img class="gallery-slide is-active" data-gallery-slide src="./assets/black-suit-front.png" alt="Black Suit, frente" width="1024" height="1536" loading="lazy" draggable="false" />
+                <img class="gallery-slide" data-gallery-slide src="./assets/black-suit-back.png" alt="Black Suit, espalda" width="1024" height="1536" loading="lazy" draggable="false" aria-hidden="true" />
+                <span class="product-badge">Black Suit</span>
+                <div class="gallery-controls">
+                  <button class="gallery-arrow" data-gallery-prev type="button" aria-label="Vista anterior de Black Suit">&#8592;</button>
+                  <output class="gallery-count" data-gallery-count aria-label="Imagen 1 de 2">1 / 2</output>
+                  <button class="gallery-arrow" data-gallery-next type="button" aria-label="Vista siguiente de Black Suit">&#8594;</button>
+                </div>
               </div>
-            </div>
+              <div class="product-info">
+                <p class="product-collection">Spider-Man</p>
+                <h3 data-product-name>Black Suit</h3>
+                <p class="product-price" data-product-price>S/ 129.00</p>
+                <p class="product-stock" data-product-stock></p>
+                <button class="product-buy" data-checkout-open data-product-id="black-suit" lang="es" type="button">Comprar</button>
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+
+      <div class="checkout-modal" data-checkout-modal lang="es" aria-hidden="true">
+        <div class="checkout-panel" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
+          <button class="checkout-close" data-checkout-close type="button">Cerrar</button>
+          <p class="kicker">Pedido por WhatsApp</p>
+          <h2 id="checkout-title">Coordinar pedido</h2>
+          <form class="checkout-form" data-checkout-form>
+            <input data-checkout-product-id name="product-id" type="hidden" />
+            <label class="checkout-field">
+              <span>Producto</span>
+              <input data-checkout-product name="product" type="text" readonly />
+            </label>
+            <label class="checkout-field">
+              <span>Precio de la prenda</span>
+              <input data-checkout-price name="price" type="text" value="S/ 129.00" readonly />
+            </label>
+            <fieldset class="checkout-field">
+              <legend>Talla</legend>
+              <div class="size-options">
+                <label class="size-option">
+                  <input name="size" type="radio" value="F" required />
+                  <span>Talla F</span>
+                </label>
+                <label class="size-option">
+                  <input name="size" type="radio" value="+Z" />
+                  <span>Talla +Z</span>
+                </label>
+              </div>
+            </fieldset>
+            <label class="checkout-field">
+              <span>Lugar de entrega</span>
+              <select name="delivery" data-checkout-delivery required>
+                <option value="">Elegir entrega</option>
+                <option value="Recojo coordinado">Recojo coordinado</option>
+                <option value="Entrega en Lima Metropolitana">Entrega en Lima Metropolitana</option>
+                <option value="Envío a provincias">Envío a provincias</option>
+              </select>
+            </label>
+            <label class="checkout-field">
+              <span>Dirección o referencia</span>
+              <textarea name="address" data-checkout-address rows="3" placeholder="Distrito, dirección o punto de entrega"></textarea>
+              <small class="checkout-help" data-checkout-delivery-note>Envío por cotizar.</small>
+            </label>
+            <label class="checkout-field">
+              <span>Método de pago</span>
+              <input name="payment" type="text" value="Yape" readonly />
+            </label>
+            <button class="checkout-submit" type="submit">Continuar por WhatsApp</button>
+            <p class="checkout-note">Solicita el código QR de Yape por WhatsApp al +51 947 178 845.</p>
           </form>
         </div>
       </div>
-    </div>
 
-    <script src="script.js"></script>
+      <footer class="site-footer">
+        <span>Black Swords × Spider-Man</span>
+        <a data-instagram-link href="https://www.instagram.com/blackswords_official/" target="_blank" rel="noopener">Instagram</a>
+        <span>© 2026</span>
+        <a class="admin-link" href="#admin" data-admin-open>Admin</a>
+      </footer>
+
+      <div class="admin-modal" data-admin-modal lang="es" aria-hidden="true">
+        <div class="admin-panel" role="dialog" aria-modal="true" aria-labelledby="admin-title">
+          <button class="admin-close" data-admin-close type="button">Cerrar</button>
+          <div class="admin-auth-view" data-admin-auth-view>
+            <p class="kicker">Control panel</p>
+            <h2 id="admin-title">Administrador</h2>
+            <p class="admin-auth-copy" data-admin-auth-copy>Configura el acceso para administrar la tienda.</p>
+            <form class="admin-auth-form" data-admin-auth-form>
+              <label class="admin-field">
+                <span>ID</span>
+                <input data-admin-id name="admin-id" type="text" autocomplete="username" required />
+              </label>
+              <label class="admin-field">
+                <span>Contraseña</span>
+                <input data-admin-password name="admin-password" type="password" autocomplete="current-password" required />
+              </label>
+              <label class="admin-field admin-confirm-field" data-admin-confirm-field>
+                <span>Confirmar contraseña</span>
+                <input data-admin-confirm name="admin-confirm" type="password" autocomplete="new-password" />
+              </label>
+              <button class="admin-submit" data-admin-auth-submit type="submit">Crear acceso</button>
+              <p class="admin-status" data-admin-auth-status aria-live="polite"></p>
+            </form>
+          </div>
+
+          <div class="admin-dashboard" data-admin-dashboard hidden>
+            <div class="admin-heading">
+              <div>
+                <p class="kicker">Control panel</p>
+                <h2>Configuración</h2>
+              </div>
+              <button class="admin-logout" data-admin-logout type="button">Cerrar sesión</button>
+            </div>
+            <form class="admin-form" data-admin-form>
+              <section class="admin-section" aria-labelledby="admin-products-title">
+                <div class="admin-section-heading">
+                  <div>
+                    <p class="kicker">Catálogo activo</p>
+                    <h3 id="admin-products-title">Stock y opciones</h3>
+                  </div>
+                  <span>4 opciones · precio fijo S/ 129.00</span>
+                </div>
+                <div class="admin-product-list" data-admin-product-list></div>
+                <p class="admin-help">Deja el stock vacío para ilimitado. Usa 0 para marcar una opción como agotada.</p>
+              </section>
+
+              <section class="admin-section" aria-labelledby="admin-discounts-title">
+                <div class="admin-section-heading">
+                  <div>
+                    <p class="kicker">Registros históricos</p>
+                    <h3 id="admin-discounts-title">Códigos de descuento</h3>
+                  </div>
+                  <button class="admin-small-button" data-admin-add-discount type="button">Añadir código</button>
+                </div>
+                <p class="admin-help">Los códigos se conservan, pero están desactivados para este drop Spider-Man.</p>
+                <div class="admin-discount-list" data-admin-discount-list></div>
+              </section>
+
+              <section class="admin-section" aria-labelledby="admin-page-title">
+                <div class="admin-section-heading">
+                  <div>
+                    <p class="kicker">Información</p>
+                    <h3 id="admin-page-title">Página</h3>
+                  </div>
+                  <span>Datos públicos de la tienda</span>
+                </div>
+                <div class="admin-page-grid">
+                  <label class="admin-field">
+                    <span>Título del lanzamiento</span>
+                    <input data-admin-release-title name="release-title" type="text" required />
+                  </label>
+                  <label class="admin-field">
+                    <span>Instagram</span>
+                    <input data-admin-instagram name="instagram" type="url" required />
+                  </label>
+                  <label class="admin-field">
+                    <span>TikTok (opcional)</span>
+                    <input data-admin-tiktok name="tiktok" type="url" />
+                  </label>
+                  <label class="admin-field">
+                    <span>WhatsApp de pedidos</span>
+                    <input data-admin-whatsapp name="whatsapp" type="tel" inputmode="tel" required />
+                  </label>
+                  <label class="admin-field">
+                    <span>Nota de envío</span>
+                    <input data-admin-delivery-note name="delivery-note" type="text" required />
+                  </label>
+                </div>
+              </section>
+
+              <div class="admin-actions">
+                <p class="admin-status" data-admin-status aria-live="polite">Sin cambios pendientes.</p>
+                <div class="admin-action-buttons">
+                  <button class="admin-secondary-button" data-admin-draft type="button">Guardar borrador</button>
+                  <button class="admin-publish-button" data-admin-publish type="button">Publicar cambios</button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
     </div>
+    <script src="script.js"></script>
   </body>
 </html>
-

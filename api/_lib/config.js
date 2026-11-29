@@ -1,12 +1,18 @@
 export const defaultConfig = {
-  releaseTitle: "New DBZ Release",
+  catalogVersion: "spider-man-2026",
+  releaseTitle: "Black Swords × Spider-Man",
   instagramUrl: "https://www.instagram.com/blackswords_official/",
+  tiktokUrl: "",
   whatsappNumber: "51947178845",
+  deliveryNote: "Envío por cotizar",
+  discountsEnabled: false,
   products: [
-    { id: "trunkz", name: "Trunkz Pump Cover", price: 129, stock: null },
-    { id: "gohan", name: "Gohan Pump Cover", price: 129, stock: null },
-    { id: "broly", name: "Super Broly Pump Cover", price: 129, stock: null },
+    { id: "spider-og", name: "Spider OG", collection: "Spider-Man", price: 129, stock: null },
+    { id: "venom-og", name: "Venom OG", collection: "Venom", price: 129, stock: null },
+    { id: "venom-spider-man", name: "Venom Spider-Man", collection: "Venom", price: 129, stock: null },
+    { id: "black-suit", name: "Black Suit", collection: "Spider-Man", price: 129, stock: null },
   ],
+  // Kept for historical records. Coupons are disabled for the current drop.
   discounts: [
     { code: "Calitos", rate: 12, active: true },
     { code: "pollitoaaron", rate: 10, active: true },
@@ -16,20 +22,25 @@ export const defaultConfig = {
 };
 
 const clone = (value) => JSON.parse(JSON.stringify(value));
+const productIds = new Set(defaultConfig.products.map((product) => product.id));
 
 export const normalizeConfig = (candidate = {}) => {
   const incomingProducts = Array.isArray(candidate.products) ? candidate.products : [];
+  const hasCurrentCatalog = candidate.catalogVersion === defaultConfig.catalogVersion
+    || incomingProducts.some((item) => productIds.has(item?.id));
   const incomingDiscounts = Array.isArray(candidate.discounts) ? candidate.discounts : [];
   const products = defaultConfig.products.map((fallback) => {
-    const source = incomingProducts.find((item) => item?.id === fallback.id) || {};
-    const price = Number(source.price);
+    const source = hasCurrentCatalog
+      ? incomingProducts.find((item) => item?.id === fallback.id) || {}
+      : {};
     const stock = source.stock === "" || source.stock === null || source.stock === undefined
       ? fallback.stock
       : Number(source.stock);
     return {
       ...fallback,
       name: String(source.name || fallback.name).trim() || fallback.name,
-      price: Number.isFinite(price) && price >= 0 ? Math.round(price * 100) / 100 : fallback.price,
+      collection: fallback.collection,
+      price: 129,
       stock: stock === null || !Number.isFinite(stock) ? null : Math.max(0, Math.floor(stock)),
     };
   });
@@ -41,9 +52,15 @@ export const normalizeConfig = (candidate = {}) => {
     }))
     .filter((item) => item.code);
   return {
-    releaseTitle: String(candidate.releaseTitle || defaultConfig.releaseTitle).trim() || defaultConfig.releaseTitle,
+    catalogVersion: defaultConfig.catalogVersion,
+    releaseTitle: hasCurrentCatalog
+      ? String(candidate.releaseTitle || defaultConfig.releaseTitle).trim() || defaultConfig.releaseTitle
+      : defaultConfig.releaseTitle,
     instagramUrl: String(candidate.instagramUrl || defaultConfig.instagramUrl).trim() || defaultConfig.instagramUrl,
+    tiktokUrl: String(candidate.tiktokUrl || "").trim(),
     whatsappNumber: String(candidate.whatsappNumber || defaultConfig.whatsappNumber).replace(/\D/g, ""),
+    deliveryNote: String(candidate.deliveryNote || defaultConfig.deliveryNote).trim() || defaultConfig.deliveryNote,
+    discountsEnabled: false,
     products,
     discounts,
   };
