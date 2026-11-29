@@ -18,6 +18,7 @@
 
 html {
   scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
@@ -898,18 +899,18 @@ img {
 
 @media (max-width: 700px) {
   .site-header {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: 1fr 1fr 1fr;
     grid-template-areas:
-      "brand buy"
-      "nav nav";
+      "brand brand buy"
+      "nav nav nav";
     gap: 8px 16px;
     min-height: 98px;
-    padding: 8px 16px 11px;
+    padding: max(8px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 11px max(14px, env(safe-area-inset-left));
   }
 
   .brand {
     grid-area: brand;
-    justify-self: start;
+    justify-self: center;
   }
 
   .brand-mark {
@@ -919,12 +920,27 @@ img {
   .main-nav {
     grid-area: nav;
     justify-self: start;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
     gap: 18px;
     font-size: 18px;
+    scrollbar-width: none;
+  }
+
+  .main-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .main-nav a,
+  .cart-link {
+    min-height: 40px;
+    align-items: center;
   }
 
   .cart-link {
     grid-area: buy;
+    justify-self: end;
     font-size: 18px;
   }
 
@@ -941,7 +957,7 @@ img {
     position: relative;
     inset: auto;
     width: 100%;
-    padding: 16px 20px 20px;
+    padding: 16px max(16px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
     align-items: center;
     background: var(--coal);
   }
@@ -951,7 +967,7 @@ img {
   }
 
   .drop-section {
-    padding: 50px 16px 72px;
+    padding: 50px max(14px, env(safe-area-inset-right)) 72px max(14px, env(safe-area-inset-left));
     scroll-margin-top: 110px;
   }
 
@@ -960,6 +976,10 @@ img {
     flex-direction: column;
     gap: 12px;
     margin-bottom: 24px;
+  }
+
+  .section-count {
+    white-space: normal;
   }
 
   .section-heading h2 {
@@ -981,12 +1001,12 @@ img {
   }
 
   .product-info {
-    padding: 20px;
+    padding: 18px 16px 20px;
   }
 
   .product-info h3 {
     min-height: 0;
-    font-size: 42px;
+    font-size: clamp(34px, 10vw, 42px);
   }
 
   .site-footer {
@@ -1010,13 +1030,15 @@ img {
   .checkout-panel,
   .admin-panel {
     max-height: calc(100svh - 20px);
-    padding: 26px 18px 22px;
+    padding: 26px max(16px, env(safe-area-inset-right)) max(22px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   }
 
   .checkout-close,
   .admin-close {
     top: 12px;
     right: 12px;
+    min-width: 44px;
+    min-height: 44px;
   }
 
   .checkout-panel h2,

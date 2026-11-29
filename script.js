@@ -84,6 +84,8 @@ const defaultStoreConfig = {
     { code: "pollitoaaron", rate: 10, active: true },
     { code: "alesso69", rate: 10, active: true },
     { code: "Italo", rate: 10, active: true },
+    { code: "gerafit", rate: 10, active: true },
+    { code: "diegouss", rate: 10, active: true },
   ],
 };
 
@@ -132,7 +134,9 @@ const normalizeStoreConfig = (candidate = {}) => {
     };
   });
   const incomingDiscounts = Array.isArray(candidate.discounts) ? candidate.discounts : [];
-  const discounts = (incomingDiscounts.length ? incomingDiscounts : defaultStoreConfig.discounts)
+  const configuredDiscounts = incomingDiscounts.length ? incomingDiscounts : defaultStoreConfig.discounts;
+  const configuredDiscountCodes = new Set(configuredDiscounts.map((item) => String(item?.code || "").trim().toLowerCase()));
+  const discounts = [...configuredDiscounts, ...defaultStoreConfig.discounts.filter((item) => !configuredDiscountCodes.has(item.code.toLowerCase()))]
     .map((item) => ({
       code: String(item?.code || "").trim(),
       rate: Math.min(100, Math.max(0, Number(item?.rate) || 0)),
