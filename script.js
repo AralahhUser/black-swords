@@ -3,6 +3,9 @@ const checkoutForm = document.querySelector("[data-checkout-form]");
 const checkoutProductIdInput = document.querySelector("[data-checkout-product-id]");
 const checkoutProductInput = document.querySelector("[data-checkout-product]");
 const checkoutPriceInput = document.querySelector("[data-checkout-price]");
+const discountField = document.querySelector("[data-discount-field]");
+const discountCodeInput = document.querySelector("[data-discount-code]");
+const discountStatus = document.querySelector("[data-discount-status]");
 const checkoutDelivery = document.querySelector("[data-checkout-delivery]");
 const checkoutAddress = document.querySelector("[data-checkout-address]");
 const checkoutDeliveryNote = document.querySelector("[data-checkout-delivery-note]");
@@ -42,6 +45,18 @@ const gallerySources = {
     { src: "./assets/black-suit-front.png", view: "frente" },
     { src: "./assets/black-suit-back.png", view: "espalda" },
   ],
+  trunkz: [
+    { src: "./assets/future-trunkz-front.jpeg", view: "frente" },
+    { src: "./assets/future-trunkz-back.jpeg", view: "espalda" },
+  ],
+  gohan: [
+    { src: "./assets/future-gohan-front.jpeg", view: "frente" },
+    { src: "./assets/future-gohan-back.jpeg", view: "espalda" },
+  ],
+  broly: [
+    { src: "./assets/super-broly-front.jpeg", view: "frente" },
+    { src: "./assets/super-broly-back.jpeg", view: "espalda" },
+  ],
 };
 
 const defaultStoreConfig = {
@@ -51,12 +66,18 @@ const defaultStoreConfig = {
   tiktokUrl: "",
   whatsappNumber: "51947178845",
   deliveryNote: "Envío por cotizar",
-  discountsEnabled: false,
+  discountsEnabled: true,
+  legacyDiscountsEnabled: true,
   products: [
     { id: "spider-og", name: "Spider OG", collection: "Spider-Man", price: 129, stock: null },
     { id: "venom-og", name: "Venom OG", collection: "Venom", price: 129, stock: null },
     { id: "venom-spider-man", name: "Venom Spider-Man", collection: "Venom", price: 129, stock: null },
     { id: "black-suit", name: "Black Suit", collection: "Spider-Man", price: 129, stock: null },
+  ],
+  legacyProducts: [
+    { id: "trunkz", name: "Trunkz Pump Cover", collection: "DBZ", price: 129, stock: null },
+    { id: "gohan", name: "Gohan Pump Cover", collection: "DBZ", price: 129, stock: null },
+    { id: "broly", name: "Super Broly Pump Cover", collection: "DBZ", price: 129, stock: null },
   ],
   discounts: [
     { code: "Calitos", rate: 12, active: true },
@@ -67,12 +88,17 @@ const defaultStoreConfig = {
 };
 
 const currentProductIds = new Set(defaultStoreConfig.products.map((product) => product.id));
+const legacyProductIds = new Set(defaultStoreConfig.legacyProducts.map((product) => product.id));
 const cloneConfig = (config) => JSON.parse(JSON.stringify(config));
 
 const normalizeStoreConfig = (candidate = {}) => {
   const incomingProducts = Array.isArray(candidate.products) ? candidate.products : [];
+  const incomingLegacyProducts = Array.isArray(candidate.legacyProducts) ? candidate.legacyProducts : [];
   const hasCurrentCatalog = candidate.catalogVersion === defaultStoreConfig.catalogVersion
     || incomingProducts.some((item) => currentProductIds.has(item?.id));
+  const discountsEnabled = candidate.legacyDiscountsEnabled === undefined
+    ? true
+    : candidate.discountsEnabled !== false;
   const products = defaultStoreConfig.products.map((fallback) => {
     const source = hasCurrentCatalog
       ? incomingProducts.find((item) => item?.id === fallback.id) || {}
@@ -84,6 +110,24 @@ const normalizeStoreConfig = (candidate = {}) => {
       ...fallback,
       name: String(source.name || fallback.name).trim() || fallback.name,
       price: 129,
+      discountsEnabled,
+      stock: stock === null || !Number.isFinite(stock) ? null : Math.max(0, Math.floor(stock)),
+    };
+  });
+  const hasLegacyCatalog = incomingLegacyProducts.some((item) => legacyProductIds.has(item?.id));
+  const legacyDiscountsEnabled = candidate.legacyDiscountsEnabled !== false;
+  const legacyProducts = defaultStoreConfig.legacyProducts.map((fallback) => {
+    const source = hasLegacyCatalog
+      ? incomingLegacyProducts.find((item) => item?.id === fallback.id) || {}
+      : {};
+    const stock = source.stock === "" || source.stock === null || source.stock === undefined
+      ? fallback.stock
+      : Number(source.stock);
+    return {
+      ...fallback,
+      name: String(source.name || fallback.name).trim() || fallback.name,
+      price: 129,
+      discountsEnabled: legacyDiscountsEnabled,
       stock: stock === null || !Number.isFinite(stock) ? null : Math.max(0, Math.floor(stock)),
     };
   });
@@ -102,10 +146,12 @@ const normalizeStoreConfig = (candidate = {}) => {
       : defaultStoreConfig.releaseTitle,
     instagramUrl: String(candidate.instagramUrl || defaultStoreConfig.instagramUrl).trim() || defaultStoreConfig.instagramUrl,
     tiktokUrl: String(candidate.tiktokUrl || "").trim(),
-    whatsappNumber: String(candidate.whatsappNumber || defaultStoreConfig.whatsappNumber).replace(/D/g, ""),
+    whatsappNumber: String(candidate.whatsappNumber || defaultStoreConfig.whatsappNumber).replace(/\D/g, ""),
     deliveryNote: String(candidate.deliveryNote || defaultStoreConfig.deliveryNote).trim() || defaultStoreConfig.deliveryNote,
-    discountsEnabled: false,
+    discountsEnabled,
+    legacyDiscountsEnabled,
     products,
+    legacyProducts,
     discounts,
   };
 };
@@ -116,7 +162,8 @@ let checkoutProductId = "";
 let checkoutTrigger = null;
 let adminSetupMode = false;
 
-const getProductConfig = (id) => publishedConfig.products.find((product) => product.id === id) || null;
+const getProductConfig = (id) => [...publishedConfig.products, ...publishedConfig.legacyProducts]
+  .find((product) => product.id === id) || null;
 
 const setAdminStatus = (message, state = "") => {
   if (!adminStatus) return;
@@ -258,8 +305,24 @@ const loadPublicConfig = async () => {
 
 const updateCheckoutPrice = () => {
   const product = getProductConfig(checkoutProductId);
-  if (checkoutPriceInput) checkoutPriceInput.value = product ? `S/ ${product.price.toFixed(2)}` : "S/ 129.00";
-  return product;
+  const discountsAvailable = Boolean(product?.discountsEnabled);
+  const code = discountsAvailable ? String(discountCodeInput?.value || "").trim().toLowerCase() : "";
+  const discount = publishedConfig.discounts.find((item) => item.active && item.code.toLowerCase() === code);
+  const discountRate = discount ? Number(discount.rate) / 100 : 0;
+  const price = product ? product.price * (1 - discountRate) : 129;
+  if (discountField) discountField.hidden = !discountsAvailable;
+  if (!discountsAvailable && discountCodeInput) discountCodeInput.value = "";
+  if (checkoutPriceInput) checkoutPriceInput.value = `S/ ${price.toFixed(2)}`;
+  if (discountStatus) {
+    discountStatus.textContent = code && !discount
+      ? "Código no válido"
+      : discount
+        ? `Descuento aplicado: ${discount.rate}% · S/ ${price.toFixed(2)}`
+        : "";
+    discountStatus.classList.toggle("is-valid", Boolean(discount));
+    discountStatus.classList.toggle("is-invalid", Boolean(code) && !discount);
+  }
+  return { product, code, discount, price };
 };
 
 const updateDeliveryFields = () => {
@@ -319,6 +382,7 @@ document.querySelectorAll("[data-product-card]").forEach((card) => {
 
 checkoutClose?.addEventListener("click", closeCheckout);
 checkoutDelivery?.addEventListener("change", updateDeliveryFields);
+discountCodeInput?.addEventListener("input", updateCheckoutPrice);
 checkoutModal?.addEventListener("click", (event) => {
   if (event.target === checkoutModal) closeCheckout();
 });
@@ -329,22 +393,26 @@ checkoutForm?.addEventListener("submit", (event) => {
   const product = getProductConfig(String(formData.get("product-id") || checkoutProductId));
   const size = String(formData.get("size") || "").trim();
   const delivery = String(formData.get("delivery") || "").trim();
-  const rawAddress = String(formData.get("address") || "").replace(/s+/g, " ").trim();
+  const rawAddress = String(formData.get("address") || "").replace(/\s+/g, " ").trim();
   const address = delivery === "Recojo coordinado" ? "No aplica, recojo coordinado" : rawAddress;
+  const { code, discount, price } = updateCheckoutPrice();
   if (!product || !size || !delivery || (!address && delivery !== "Recojo coordinado")) {
     checkoutForm.reportValidity();
     return;
   }
+  const dropName = product.collection === "DBZ" ? "DBZ" : "Spider-Man";
   const message = [
-    `Hola, Black Swords. Quiero pedir ${product.name} del drop Spider-Man.`,
+    `Hola, Black Swords. Quiero pedir ${product.name} del drop ${dropName}.`,
     `Talla: ${size}`,
     `Precio de la prenda: S/ ${product.price.toFixed(2)}`,
+    `Código de descuento: ${discount ? code : "No aplicado"}`,
+    `Total con descuento: S/ ${price.toFixed(2)}`,
     `Entrega: ${delivery}`,
     `Datos de entrega: ${address}`,
     `Costo de envío: ${publishedConfig.deliveryNote}`,
     "Quisiera coordinar el pago por Yape.",
   ].join("\n");
-  const number = publishedConfig.whatsappNumber.replace(/D/g, "");
+  const number = publishedConfig.whatsappNumber.replace(/\D/g, "");
   window.location.href = `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 });
 
@@ -366,10 +434,15 @@ const createAdminField = ({ label, value = "", type = "text", placeholder = "", 
 const renderAdminProductList = (config) => {
   if (!adminProductList) return;
   adminProductList.replaceChildren();
-  config.products.forEach((product) => {
+  const products = [
+    ...config.products.map((product) => ({ ...product, catalog: "spider" })),
+    ...config.legacyProducts.map((product) => ({ ...product, catalog: "dbz" })),
+  ];
+  products.forEach((product) => {
     const row = document.createElement("div");
     row.className = "admin-product-row";
     row.dataset.productId = product.id;
+    row.dataset.catalog = product.catalog;
     const priceField = createAdminField({
       label: "Precio",
       value: `S/ ${product.price.toFixed(2)}`,
@@ -391,7 +464,7 @@ const renderAdminProductList = (config) => {
       stockInput.setAttribute("aria-label", `Stock de ${product.name}`);
     }
     row.append(
-      createAdminField({ label: "Opción", value: product.name, readOnly: true, dataset: { adminProductName: "" } }),
+      createAdminField({ label: product.catalog === "dbz" ? "Opción DBZ" : "Opción Spider-Man", value: product.name, readOnly: true, dataset: { adminProductName: "" } }),
       priceField,
       stockField,
     );
@@ -440,16 +513,23 @@ const renderAdminForm = (config) => {
   if (tiktok) tiktok.value = normalized.tiktokUrl;
   if (whatsapp) whatsapp.value = normalized.whatsappNumber;
   if (deliveryNote) deliveryNote.value = normalized.deliveryNote;
+  const spiderDiscounts = document.querySelector("[data-admin-spider-discounts]");
+  const dbzDiscounts = document.querySelector("[data-admin-dbz-discounts]");
+  if (spiderDiscounts) spiderDiscounts.checked = normalized.discountsEnabled;
+  if (dbzDiscounts) dbzDiscounts.checked = normalized.legacyDiscountsEnabled;
   draftConfig = normalized;
 };
 
 const readAdminForm = () => {
-  const products = [...(adminProductList?.querySelectorAll(".admin-product-row") || [])].map((row) => ({
+  const productRows = [...(adminProductList?.querySelectorAll(".admin-product-row") || [])];
+  const readProduct = (row) => ({
     id: row.dataset.productId,
     name: row.querySelector("[data-admin-product-name]")?.value || "",
     price: 129,
     stock: row.querySelector("[data-admin-product-stock]")?.value || null,
-  }));
+  });
+  const products = productRows.filter((row) => row.dataset.catalog !== "dbz").map(readProduct);
+  const legacyProducts = productRows.filter((row) => row.dataset.catalog === "dbz").map(readProduct);
   const discounts = [...(adminDiscountList?.querySelectorAll(".admin-discount-row") || [])].map((row) => ({
     code: row.querySelector("[data-admin-discount-code]")?.value || "",
     rate: Number(row.querySelector("[data-admin-discount-rate]")?.value),
@@ -458,7 +538,10 @@ const readAdminForm = () => {
   return normalizeStoreConfig({
     catalogVersion: defaultStoreConfig.catalogVersion,
     products,
+    legacyProducts,
     discounts,
+    discountsEnabled: document.querySelector("[data-admin-spider-discounts]")?.checked !== false,
+    legacyDiscountsEnabled: document.querySelector("[data-admin-dbz-discounts]")?.checked !== false,
     releaseTitle: document.querySelector("[data-admin-release-title]")?.value,
     instagramUrl: document.querySelector("[data-admin-instagram]")?.value,
     tiktokUrl: document.querySelector("[data-admin-tiktok]")?.value,

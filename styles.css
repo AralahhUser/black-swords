@@ -274,6 +274,11 @@ img {
   scroll-margin-top: 84px;
 }
 
+.drop-section-legacy {
+  border-top: 1px solid var(--line);
+  background: rgba(23, 23, 23, .025);
+}
+
 .section-heading {
   display: flex;
   align-items: end;
@@ -636,6 +641,23 @@ img {
   text-transform: none;
 }
 
+.discount-status {
+  min-height: 18px;
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: .95;
+  text-transform: none;
+}
+
+.discount-status.is-valid {
+  color: #34713d;
+}
+
+.discount-status.is-invalid {
+  color: var(--red);
+}
+
 .size-options {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -830,6 +852,13 @@ img {
   width: 18px;
   height: 18px;
   accent-color: var(--red);
+}
+
+.admin-discount-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  margin: 14px 0 18px;
 }
 
 .admin-page-grid {

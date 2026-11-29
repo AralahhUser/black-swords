@@ -5,14 +5,20 @@ export const defaultConfig = {
   tiktokUrl: "",
   whatsappNumber: "51947178845",
   deliveryNote: "Envío por cotizar",
-  discountsEnabled: false,
+  discountsEnabled: true,
+  legacyDiscountsEnabled: true,
   products: [
     { id: "spider-og", name: "Spider OG", collection: "Spider-Man", price: 129, stock: null },
     { id: "venom-og", name: "Venom OG", collection: "Venom", price: 129, stock: null },
     { id: "venom-spider-man", name: "Venom Spider-Man", collection: "Venom", price: 129, stock: null },
     { id: "black-suit", name: "Black Suit", collection: "Spider-Man", price: 129, stock: null },
   ],
-  // Kept for historical records. Coupons are disabled for the current drop.
+  legacyProducts: [
+    { id: "trunkz", name: "Trunkz Pump Cover", collection: "DBZ", price: 129, stock: null },
+    { id: "gohan", name: "Gohan Pump Cover", collection: "DBZ", price: 129, stock: null },
+    { id: "broly", name: "Super Broly Pump Cover", collection: "DBZ", price: 129, stock: null },
+  ],
+  // Shared discount codes are available for both the Spider-Man and DBZ drops.
   discounts: [
     { code: "Calitos", rate: 12, active: true },
     { code: "pollitoaaron", rate: 10, active: true },
@@ -23,11 +29,16 @@ export const defaultConfig = {
 
 const clone = (value) => JSON.parse(JSON.stringify(value));
 const productIds = new Set(defaultConfig.products.map((product) => product.id));
+const legacyProductIds = new Set(defaultConfig.legacyProducts.map((product) => product.id));
 
 export const normalizeConfig = (candidate = {}) => {
   const incomingProducts = Array.isArray(candidate.products) ? candidate.products : [];
+  const incomingLegacyProducts = Array.isArray(candidate.legacyProducts) ? candidate.legacyProducts : [];
   const hasCurrentCatalog = candidate.catalogVersion === defaultConfig.catalogVersion
     || incomingProducts.some((item) => productIds.has(item?.id));
+  const discountsEnabled = candidate.legacyDiscountsEnabled === undefined
+    ? true
+    : candidate.discountsEnabled !== false;
   const incomingDiscounts = Array.isArray(candidate.discounts) ? candidate.discounts : [];
   const products = defaultConfig.products.map((fallback) => {
     const source = hasCurrentCatalog
@@ -41,6 +52,25 @@ export const normalizeConfig = (candidate = {}) => {
       name: String(source.name || fallback.name).trim() || fallback.name,
       collection: fallback.collection,
       price: 129,
+      discountsEnabled,
+      stock: stock === null || !Number.isFinite(stock) ? null : Math.max(0, Math.floor(stock)),
+    };
+  });
+  const hasLegacyCatalog = incomingLegacyProducts.some((item) => legacyProductIds.has(item?.id));
+  const legacyDiscountsEnabled = candidate.legacyDiscountsEnabled !== false;
+  const legacyProducts = defaultConfig.legacyProducts.map((fallback) => {
+    const source = hasLegacyCatalog
+      ? incomingLegacyProducts.find((item) => item?.id === fallback.id) || {}
+      : {};
+    const stock = source.stock === "" || source.stock === null || source.stock === undefined
+      ? fallback.stock
+      : Number(source.stock);
+    return {
+      ...fallback,
+      name: String(source.name || fallback.name).trim() || fallback.name,
+      collection: fallback.collection,
+      price: 129,
+      discountsEnabled: legacyDiscountsEnabled,
       stock: stock === null || !Number.isFinite(stock) ? null : Math.max(0, Math.floor(stock)),
     };
   });
@@ -60,8 +90,10 @@ export const normalizeConfig = (candidate = {}) => {
     tiktokUrl: String(candidate.tiktokUrl || "").trim(),
     whatsappNumber: String(candidate.whatsappNumber || defaultConfig.whatsappNumber).replace(/\D/g, ""),
     deliveryNote: String(candidate.deliveryNote || defaultConfig.deliveryNote).trim() || defaultConfig.deliveryNote,
-    discountsEnabled: false,
+    discountsEnabled,
+    legacyDiscountsEnabled,
     products,
+    legacyProducts,
     discounts,
   };
 };
