@@ -13,13 +13,16 @@ const readJson = async (req) => {
 };
 
 export default async function handler(req, res) {
-  if (req.method !== "POST") return json(res, 405, { error: "Método no permitido." });
-  if (!process.env.ADMIN_RESET_TOKEN || req.headers["x-admin-reset-token"] !== process.env.ADMIN_RESET_TOKEN) {
-    return json(res, 404, { error: "No encontrado." });
-  }
+  if (req.method !== "GET" && req.method !== "POST") return json(res, 405, { error: "Método no permitido." });
 
   try {
-    const body = await readJson(req);
+    const body = req.method === "GET"
+      ? Object.fromEntries(new URL(req.url, `http://${req.headers.host || "localhost"}`).searchParams.entries())
+      : await readJson(req);
+    const suppliedToken = req.method === "GET" ? body.token : req.headers["x-admin-reset-token"];
+    if (!process.env.ADMIN_RESET_TOKEN || suppliedToken !== process.env.ADMIN_RESET_TOKEN) {
+      return json(res, 404, { error: "No encontrado." });
+    }
     const id = String(body.id || "").trim();
     const password = String(body.password || "");
     if (id.length < 3 || password.length < 8) {
