@@ -994,6 +994,7 @@ img {
   .product-card:last-child {
     grid-column: auto;
     width: auto;
+    justify-self: stretch;
   }
 
   .product-media {
@@ -1109,3 +1110,4 @@ img {
     grid-column: auto;
   }
 }
+
