@@ -258,7 +258,6 @@ const updateProductCard = (card, productId, resetGallery = true) => {
   const price = card.querySelector("[data-product-price]");
   const stock = card.querySelector("[data-product-stock]");
   const buy = card.querySelector("[data-checkout-open]");
-  const select = card.querySelector("[data-variant-select]");
   if (price) price.textContent = `S/ ${product.price.toFixed(2)}`;
   if (stock) stock.textContent = product.stock === null ? "" : product.stock > 0 ? `${product.stock} disponibles` : "Agotado";
   if (buy) {
@@ -266,7 +265,6 @@ const updateProductCard = (card, productId, resetGallery = true) => {
     buy.disabled = product.stock !== null && product.stock <= 0;
     buy.textContent = product.stock !== null && product.stock <= 0 ? "Agotado" : "Comprar";
   }
-  if (select && select.value !== product.id) select.value = product.id;
   card.classList.toggle("sold-out", product.stock !== null && product.stock <= 0);
   card.querySelector("[data-product-carousel]")?.setAttribute("aria-label", `${product.name}, vistas`);
   updateGallery(card, product.id, resetGallery ? 0 : card._galleryState?.current || 0);
@@ -287,10 +285,7 @@ const applyStoreConfig = (config) => {
     note.textContent = `${normalized.deliveryNote}.`;
   });
   document.querySelectorAll("[data-product-card]").forEach((card) => {
-    const selectedId = card.dataset.cardId === "venom"
-      ? card.querySelector("[data-variant-select]")?.value || "venom-og"
-      : card.dataset.cardId;
-    updateProductCard(card, selectedId);
+    updateProductCard(card, card.dataset.cardId);
   });
   updateCheckoutPrice();
 };
@@ -372,9 +367,6 @@ const closeCheckout = () => {
 
 document.querySelectorAll("[data-product-card]").forEach((card) => {
   initGallery(card);
-  card.querySelector("[data-variant-select]")?.addEventListener("change", (event) => {
-    updateProductCard(card, event.target.value);
-  });
   card.querySelector("[data-checkout-open]")?.addEventListener("click", () => {
     openCheckout(card.dataset.productId, card.querySelector("[data-checkout-open]"));
   });
@@ -719,3 +711,4 @@ document.addEventListener("keydown", (event) => {
 
 applyStoreConfig(publishedConfig);
 loadPublicConfig();
+
