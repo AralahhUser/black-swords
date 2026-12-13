@@ -23,12 +23,13 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
+    <a class="skip-link" href="#drop">Ir a las prendas</a>
     <div class="site-shell">
       <header class="site-header">
         <nav class="main-nav" aria-label="Navegación principal">
           <a href="#drop">Shop</a>
-          <a href="#archive-feature">Colecciones</a>
-          <a href="#dbz-drop">Archivo</a>
+          <a href="#collections">Collections</a>
+          <a data-instagram-link href="https://www.instagram.com/blackswords_official/" target="_blank" rel="noopener">Instagram</a>
         </nav>
         <a class="brand" href="#top" aria-label="Volver al inicio de Black Swords">
           <span class="brand-mark">
@@ -40,52 +41,49 @@
 
       <main id="top">
         <section class="hero-section" aria-labelledby="release-title">
+          <div class="campaign-index" aria-hidden="true"><span>Black Swords / Campaign 2026</span><span>01 &mdash; 02</span></div>
           <div class="hero-art">
             <img
-              src="./assets/spiderman-cover.png"
+              src="./assets/spiderman-cover.webp"
+              srcset="./assets/spiderman-cover-mobile.webp 900w, ./assets/spiderman-cover.webp 1632w"
+              sizes="100vw"
               alt="Modelos usando la colección Black Swords x Spider-Man en una azotea nocturna"
-              width="1536"
-              height="1024"
+              width="1632"
+              height="964"
               fetchpriority="high"
               decoding="async"
             />
           </div>
           <div class="hero-content">
-            <p class="eyebrow">Archive 01 / Black Swords × Spider-Man</p>
-            <h1 id="release-title">Black Swords × Spider-Man</h1>
-            <p class="hero-copy">Tres diseños. Una misma energía. Una colección nacida para moverse entre la ciudad y la sombra.</p>
-            <a class="hero-cta" href="#drop">Explorar la colección</a>
+            <div class="campaign-title">
+              <p class="eyebrow">Collection 01 / Current release</p>
+              <h1 id="release-title">Black Swords × Spider-Man</h1>
+            </div>
+            <a class="hero-cta" href="#drop">Explore the drop <span aria-hidden="true">&#8599;</span></a>
           </div>
         </section>
 
-        <section class="archive-intro" aria-labelledby="archive-title">
-          <div class="archive-intro-label">
-            <p class="kicker">Black Swords archive</p>
-            <span>01—02 / 2026</span>
-          </div>
-          <div class="archive-intro-content">
-            <h2 id="archive-title">Forged in darkness.</h2>
-            <p>Una línea de prendas y campañas construida con siluetas amplias, gráficos de culto y una energía que no necesita pedir permiso.</p>
-            <a class="text-link" href="#drop">Ver las prendas <span aria-hidden="true">&#8594;</span></a>
-          </div>
-        </section>
+        <nav id="collections" class="collection-index" aria-label="Colecciones de Black Swords">
+          <div class="collection-index-label"><span class="kicker">The collections</span><span class="index-caption">Two worlds. One identity.</span></div>
+          <a href="#drop" data-collection-link="drop"><span class="index-number">01</span><span class="index-name">Spider-Man<small>Current release / 4 pieces</small></span><span class="index-arrow" aria-hidden="true">&#8599;</span></a>
+          <a href="#dbz-drop" data-collection-link="dbz-drop"><span class="index-number">02</span><span class="index-name">Dragon Ball Z<small>Archive collection / 3 pieces</small></span><span class="index-arrow" aria-hidden="true">&#8599;</span></a>
+        </nav>
 
         <section id="drop" class="drop-section" aria-labelledby="drop-title">
           <div class="section-heading">
             <div>
-              <p class="kicker">Archive 01 / Current release</p>
+              <p class="kicker"><span class="section-number">01</span> Current release</p>
               <h2 id="drop-title">Spider-Man</h2>
             </div>
-            <span class="section-count">4 diseños · 4 opciones</span>
+            <span class="section-count">04 pieces / Spider-Man universe</span>
           </div>
-          <p class="section-lede">Una colaboración nocturna entre símbolos reconocibles, uniformes oscuros y la ciudad como escenario.</p>
 
           <div class="product-grid">
             <article class="product-card" data-product-card data-card-id="spider-og" data-product-id="spider-og">
               <div class="product-media" data-product-carousel aria-label="Spider OG, vistas">
-                <img class="gallery-slide is-active" data-gallery-slide src="./assets/spider-og-front.png" alt="Spider OG, frente" width="1024" height="1536" loading="lazy" draggable="false" />
-                <img class="gallery-slide" data-gallery-slide src="./assets/spider-og-back.png" alt="Spider OG, espalda" width="1024" height="1536" loading="lazy" draggable="false" aria-hidden="true" />
-                <span class="product-badge">Spider OG</span>
+                <img class="gallery-slide is-active" data-gallery-slide src="./assets/spider-og-front.webp" alt="Spider OG, frente" width="1024" height="1536" loading="lazy" decoding="async" draggable="false" />
+                <img class="gallery-slide" data-gallery-slide src="./assets/spider-og-back.webp" alt="Spider OG, espalda" width="1024" height="1536" loading="lazy" decoding="async" draggable="false" aria-hidden="true" />
+                <span class="product-badge">01 / 04</span>
                 <div class="gallery-controls">
                   <button class="gallery-arrow" data-gallery-prev type="button" aria-label="Vista anterior de Spider OG">&#8592;</button>
                   <output class="gallery-count" data-gallery-count aria-label="Imagen 1 de 2">1 / 2</output>
@@ -103,9 +101,9 @@
 
             <article class="product-card" data-product-card data-card-id="venom-og" data-product-id="venom-og">
               <div class="product-media" data-product-carousel aria-label="Venom OG, vistas">
-                <img class="gallery-slide is-active" data-gallery-slide src="./assets/venom-og-front.png" alt="Venom OG, frente" width="1024" height="1536" loading="lazy" draggable="false" />
-                <img class="gallery-slide" data-gallery-slide src="./assets/venom-og-back.png" alt="Venom OG, espalda" width="1024" height="1536" loading="lazy" draggable="false" aria-hidden="true" />
-                <span class="product-badge">Venom OG</span>
+                <img class="gallery-slide is-active" data-gallery-slide src="./assets/venom-og-front.webp" alt="Venom OG, frente" width="1024" height="1536" loading="lazy" decoding="async" draggable="false" />
+                <img class="gallery-slide" data-gallery-slide src="./assets/venom-og-back.webp" alt="Venom OG, espalda" width="1024" height="1536" loading="lazy" decoding="async" draggable="false" aria-hidden="true" />
+                <span class="product-badge">02 / 04</span>
                 <div class="gallery-controls">
                   <button class="gallery-arrow" data-gallery-prev type="button" aria-label="Vista anterior de Venom OG">&#8592;</button>
                   <output class="gallery-count" data-gallery-count aria-label="Imagen 1 de 2">1 / 2</output>
@@ -123,9 +121,9 @@
 
             <article class="product-card" data-product-card data-card-id="venom-spider-man" data-product-id="venom-spider-man">
               <div class="product-media" data-product-carousel aria-label="Venom Spider-Man, vistas">
-                <img class="gallery-slide is-active" data-gallery-slide src="./assets/venom-spider-man-front.png" alt="Venom Spider-Man, frente" width="1024" height="1536" loading="lazy" draggable="false" />
-                <img class="gallery-slide" data-gallery-slide src="./assets/venom-spider-man-back.png" alt="Venom Spider-Man, espalda" width="1024" height="1536" loading="lazy" draggable="false" aria-hidden="true" />
-                <span class="product-badge">Venom Spider-Man</span>
+                <img class="gallery-slide is-active" data-gallery-slide src="./assets/venom-spider-man-front.webp" alt="Venom Spider-Man, frente" width="1024" height="1536" loading="lazy" decoding="async" draggable="false" />
+                <img class="gallery-slide" data-gallery-slide src="./assets/venom-spider-man-back.webp" alt="Venom Spider-Man, espalda" width="1024" height="1536" loading="lazy" decoding="async" draggable="false" aria-hidden="true" />
+                <span class="product-badge">03 / 04</span>
                 <div class="gallery-controls">
                   <button class="gallery-arrow" data-gallery-prev type="button" aria-label="Vista anterior de Venom Spider-Man">&#8592;</button>
                   <output class="gallery-count" data-gallery-count aria-label="Imagen 1 de 2">1 / 2</output>
@@ -143,9 +141,9 @@
 
             <article class="product-card" data-product-card data-card-id="black-suit" data-product-id="black-suit">
               <div class="product-media" data-product-carousel aria-label="Black Suit, vistas">
-                <img class="gallery-slide is-active" data-gallery-slide src="./assets/black-suit-front.png" alt="Black Suit, frente" width="1024" height="1536" loading="lazy" draggable="false" />
-                <img class="gallery-slide" data-gallery-slide src="./assets/black-suit-back.png" alt="Black Suit, espalda" width="1024" height="1536" loading="lazy" draggable="false" aria-hidden="true" />
-                <span class="product-badge">Black Suit</span>
+                <img class="gallery-slide is-active" data-gallery-slide src="./assets/black-suit-front.webp" alt="Black Suit, frente" width="1024" height="1536" loading="lazy" decoding="async" draggable="false" />
+                <img class="gallery-slide" data-gallery-slide src="./assets/black-suit-back.webp" alt="Black Suit, espalda" width="1024" height="1536" loading="lazy" decoding="async" draggable="false" aria-hidden="true" />
+                <span class="product-badge">04 / 04</span>
                 <div class="gallery-controls">
                   <button class="gallery-arrow" data-gallery-prev type="button" aria-label="Vista anterior de Black Suit">&#8592;</button>
                   <output class="gallery-count" data-gallery-count aria-label="Imagen 1 de 2">1 / 2</output>
@@ -164,33 +162,34 @@
         </section>
 
         <section id="archive-feature" class="archive-feature" aria-labelledby="archive-feature-title">
+          <div class="campaign-index" aria-hidden="true"><span>Black Swords / From the archive</span><span>02 &mdash; 02</span></div>
           <div class="archive-feature-media">
-            <img src="./assets/black-swords-cover.jpeg" alt="Modelos de Black Swords en una campaña inspirada en Dragon Ball Z" width="1024" height="576" loading="lazy" />
+            <img src="./assets/black-swords-cover-20260919.webp" srcset="./assets/black-swords-cover-20260919-mobile.webp 900w, ./assets/black-swords-cover-20260919.webp 1632w" sizes="100vw" alt="Campaña Dragon Ball Z de Black Swords con las prendas Gohan y Trunkz" width="1632" height="964" loading="lazy" decoding="async" />
           </div>
           <div class="archive-feature-content">
-            <p class="kicker">Archive 02 / Dragon Ball Z</p>
-            <h2 id="archive-feature-title">Energy without limits.</h2>
-            <p>Una cápsula de culto convertida en pump covers: color, nostalgia y fuerza llevados a la identidad de Black Swords.</p>
-            <a class="text-link" href="#dbz-drop">Ver la colección <span aria-hidden="true">&#8594;</span></a>
+            <div class="campaign-title">
+              <p class="eyebrow">Collection 02 / Energy without limits</p>
+              <h2 id="archive-feature-title">Dragon Ball Z</h2>
+            </div>
+            <a class="hero-cta" href="#dbz-drop">Explore the archive <span aria-hidden="true">&#8599;</span></a>
           </div>
         </section>
 
         <section id="dbz-drop" class="drop-section drop-section-legacy" aria-labelledby="dbz-drop-title">
           <div class="section-heading">
             <div>
-              <p class="kicker">Archive 02 / Archived release</p>
+              <p class="kicker"><span class="section-number">02</span> Archive collection</p>
               <h2 id="dbz-drop-title">Dragon Ball Z</h2>
             </div>
-            <span class="section-count">3 prendas · códigos activos</span>
+            <span class="section-count">03 pieces / Pump cover series</span>
           </div>
-          <p class="section-lede">Tres siluetas. Una energía que atraviesa generaciones. El archivo DBZ de Black Swords.</p>
 
           <div class="product-grid">
             <article class="product-card" data-product-card data-card-id="trunkz" data-catalog="dbz" data-product-id="trunkz">
               <div class="product-media" data-product-carousel aria-label="Trunkz Pump Cover, vistas">
                 <img class="gallery-slide is-active" data-gallery-slide src="./assets/future-trunkz-front.jpeg" alt="Trunkz Pump Cover, frente" width="1024" height="1536" loading="lazy" draggable="false" />
                 <img class="gallery-slide" data-gallery-slide src="./assets/future-trunkz-back.jpeg" alt="Trunkz Pump Cover, espalda" width="1024" height="1536" loading="lazy" draggable="false" aria-hidden="true" />
-                <span class="product-badge">DBZ</span>
+                <span class="product-badge">01 / 03</span>
                 <div class="gallery-controls">
                   <button class="gallery-arrow" data-gallery-prev type="button" aria-label="Vista anterior de Trunkz Pump Cover">&#8592;</button>
                   <output class="gallery-count" data-gallery-count aria-label="Imagen 1 de 2">1 / 2</output>
@@ -210,7 +209,7 @@
               <div class="product-media" data-product-carousel aria-label="Gohan Pump Cover, vistas">
                 <img class="gallery-slide is-active" data-gallery-slide src="./assets/future-gohan-front.jpeg" alt="Gohan Pump Cover, frente" width="1024" height="1536" loading="lazy" draggable="false" />
                 <img class="gallery-slide" data-gallery-slide src="./assets/future-gohan-back.jpeg" alt="Gohan Pump Cover, espalda" width="1024" height="1536" loading="lazy" draggable="false" aria-hidden="true" />
-                <span class="product-badge">DBZ</span>
+                <span class="product-badge">02 / 03</span>
                 <div class="gallery-controls">
                   <button class="gallery-arrow" data-gallery-prev type="button" aria-label="Vista anterior de Gohan Pump Cover">&#8592;</button>
                   <output class="gallery-count" data-gallery-count aria-label="Imagen 1 de 2">1 / 2</output>
@@ -230,7 +229,7 @@
               <div class="product-media" data-product-carousel aria-label="Super Broly Pump Cover, vistas">
                 <img class="gallery-slide is-active" data-gallery-slide src="./assets/super-broly-front.jpeg" alt="Super Broly Pump Cover, frente" width="1024" height="1536" loading="lazy" draggable="false" />
                 <img class="gallery-slide" data-gallery-slide src="./assets/super-broly-back.jpeg" alt="Super Broly Pump Cover, espalda" width="1024" height="1536" loading="lazy" draggable="false" aria-hidden="true" />
-                <span class="product-badge">DBZ</span>
+                <span class="product-badge">03 / 03</span>
                 <div class="gallery-controls">
                   <button class="gallery-arrow" data-gallery-prev type="button" aria-label="Vista anterior de Super Broly Pump Cover">&#8592;</button>
                   <output class="gallery-count" data-gallery-count aria-label="Imagen 1 de 2">1 / 2</output>
@@ -252,8 +251,8 @@
       <div class="checkout-modal" data-checkout-modal lang="es" aria-hidden="true">
         <div class="checkout-panel" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
           <button class="checkout-close" data-checkout-close type="button">Cerrar</button>
-          <p class="kicker">Pedido por WhatsApp</p>
-          <h2 id="checkout-title">Coordinar pedido</h2>
+          <p class="kicker">Black Swords / Tu pedido</p>
+          <h2 id="checkout-title">Finalizar compra</h2>
           <form class="checkout-form" data-checkout-form>
             <input data-checkout-product-id name="product-id" type="hidden" />
             <label class="checkout-field">
@@ -307,15 +306,18 @@
       </div>
 
       <footer class="site-footer">
-        <div class="footer-lead">
-          <p class="kicker">Never miss a drop</p>
-          <h2>Stay in the dark.</h2>
+        <div class="footer-manifesto" lang="es">
+          <p class="kicker">The Black Swords journey</p>
+          <blockquote>Porque incluso en el abismo más profundo, existe un propósito para aquel que se atreve a buscarlo.</blockquote>
+          <p class="manifesto-signature">Esta es la travesía de Black Swords.</p>
         </div>
-        <div class="footer-links">
-          <a data-instagram-link href="https://www.instagram.com/blackswords_official/" target="_blank" rel="noopener">Instagram</a>
-          <a href="#top">Top <span aria-hidden="true">&#8593;</span></a>
-          <a class="admin-link" href="#admin" data-admin-open>Admin</a>
-          <span>© 2026 Black Swords</span>
+        <div class="footer-directory">
+          <div class="footer-heading"><h2>Stay in the dark.</h2><p>Black Swords / Independent streetwear</p></div>
+          <div class="footer-links"><span class="footer-label">Collections</span><a href="#drop">Spider-Man</a><a href="#dbz-drop">Dragon Ball Z</a></div>
+          <div class="footer-links"><span class="footer-label">Follow the journey</span><a data-instagram-link href="https://www.instagram.com/blackswords_official/" target="_blank" rel="noopener">Instagram <span aria-hidden="true">&#8599;</span></a><a href="#top">Back to top <span aria-hidden="true">&#8593;</span></a></div>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2026 Black Swords</span><span>Lima, Peru</span><a class="admin-link" href="#admin" data-admin-open>Admin</a>
         </div>
       </footer>
 

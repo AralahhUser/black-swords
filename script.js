@@ -30,20 +30,20 @@ const adminAddDiscount = document.querySelector("[data-admin-add-discount]");
 
 const gallerySources = {
   "spider-og": [
-    { src: "./assets/spider-og-front.png", view: "frente" },
-    { src: "./assets/spider-og-back.png", view: "espalda" },
+    { src: "./assets/spider-og-front.webp", view: "frente" },
+    { src: "./assets/spider-og-back.webp", view: "espalda" },
   ],
   "venom-og": [
-    { src: "./assets/venom-og-front.png", view: "frente" },
-    { src: "./assets/venom-og-back.png", view: "espalda" },
+    { src: "./assets/venom-og-front.webp", view: "frente" },
+    { src: "./assets/venom-og-back.webp", view: "espalda" },
   ],
   "venom-spider-man": [
-    { src: "./assets/venom-spider-man-front.png", view: "frente" },
-    { src: "./assets/venom-spider-man-back.png", view: "espalda" },
+    { src: "./assets/venom-spider-man-front.webp", view: "frente" },
+    { src: "./assets/venom-spider-man-back.webp", view: "espalda" },
   ],
   "black-suit": [
-    { src: "./assets/black-suit-front.png", view: "frente" },
-    { src: "./assets/black-suit-back.png", view: "espalda" },
+    { src: "./assets/black-suit-front.webp", view: "frente" },
+    { src: "./assets/black-suit-back.webp", view: "espalda" },
   ],
   trunkz: [
     { src: "./assets/future-trunkz-front.jpeg", view: "frente" },
@@ -214,7 +214,7 @@ const restartGalleryTimer = (card) => {
   if (!state) return;
   clearInterval(state.timer);
   state.timer = null;
-  if (!state.visible || state.hovered || document.hidden
+  if (!state.visible || state.hovered || state.focused || document.hidden
       || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   if ((gallerySources[card.dataset.productId] || []).length < 2) return;
   state.timer = window.setInterval(() => {
@@ -223,7 +223,7 @@ const restartGalleryTimer = (card) => {
 };
 
 const initGallery = (card) => {
-  const state = { current: 0, visible: false, hovered: false, timer: null };
+  const state = { current: 0, visible: false, hovered: false, focused: false, timer: null };
   card._galleryState = state;
   card.querySelector("[data-gallery-prev]")?.addEventListener("click", () => {
     updateGallery(card, card.dataset.productId, state.current - 1);
@@ -237,6 +237,30 @@ const initGallery = (card) => {
     card.addEventListener("mouseenter", () => { state.hovered = true; restartGalleryTimer(card); });
     card.addEventListener("mouseleave", () => { state.hovered = false; restartGalleryTimer(card); });
   }
+  card.addEventListener("focusin", () => { state.focused = true; restartGalleryTimer(card); });
+  card.addEventListener("focusout", (event) => {
+    if (!card.contains(event.relatedTarget)) {
+      state.focused = false;
+      restartGalleryTimer(card);
+    }
+  });
+  const media = card.querySelector("[data-product-carousel]");
+  media?.addEventListener("pointerdown", (event) => {
+    if (!event.isPrimary || event.pointerType === "mouse" || event.target.closest("button")) return;
+    state.pointerStart = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  });
+  media?.addEventListener("pointerup", (event) => {
+    const start = state.pointerStart;
+    state.pointerStart = null;
+    if (!start || start.id !== event.pointerId) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+    state.swipedAt = Date.now();
+    updateGallery(card, card.dataset.productId, state.current + (dx < 0 ? 1 : -1));
+    restartGalleryTimer(card);
+  });
+  media?.addEventListener("pointercancel", () => { state.pointerStart = null; });
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(([entry]) => {
       state.visible = entry.isIntersecting;
@@ -371,6 +395,7 @@ document.querySelectorAll("[data-product-card]").forEach((card) => {
     openCheckout(card.dataset.productId, card.querySelector("[data-checkout-open]"));
   });
   card.addEventListener("click", (event) => {
+    if (Date.now() - (card._galleryState?.swipedAt || 0) < 400) return;
     if (event.target.closest("button, a, input, select, textarea, label")) return;
     openCheckout(card.dataset.productId, card.querySelector("[data-checkout-open]"));
   });
@@ -639,6 +664,7 @@ const closeAdmin = () => {
   adminModal.classList.remove("is-open");
   adminModal.setAttribute("aria-hidden", "true");
   document.body.classList.remove("admin-active");
+  adminOpen?.focus();
 };
 
 adminOpen?.addEventListener("click", openAdmin);
@@ -704,10 +730,46 @@ adminDiscountList?.addEventListener("click", (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
-  if (event.key !== "Escape") return;
-  if (checkoutModal?.classList.contains("is-open")) closeCheckout();
-  if (adminModal?.classList.contains("is-open")) closeAdmin();
+  if (event.key === "Escape") {
+    if (checkoutModal?.classList.contains("is-open")) closeCheckout();
+    if (adminModal?.classList.contains("is-open")) closeAdmin();
+  }
+  if (event.key !== "Tab") return;
+  const modal = document.querySelector(".checkout-modal.is-open, .admin-modal.is-open");
+  if (!modal) return;
+  const focusable = [...modal.querySelectorAll("button, a[href], input, select, textarea, [tabindex]")]
+    .filter((element) => !element.disabled && element.tabIndex >= 0 && element.getClientRects().length);
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  if (!first) return;
+  if (event.shiftKey && (document.activeElement === first || !modal.contains(document.activeElement))) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && (document.activeElement === last || !modal.contains(document.activeElement))) {
+    event.preventDefault();
+    first.focus();
+  }
 });
+
+const collectionLinks = [...document.querySelectorAll("[data-collection-link]")];
+const setActiveCollection = (id) => {
+  collectionLinks.forEach((link) => {
+    if (link.dataset.collectionLink === id) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  });
+};
+setActiveCollection("drop");
+if ("IntersectionObserver" in window) {
+  const collectionObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) setActiveCollection(entry.target.id);
+    });
+  }, { rootMargin: "-90px 0px -45% 0px" });
+  collectionLinks.forEach((link) => {
+    const section = document.getElementById(link.dataset.collectionLink);
+    if (section) collectionObserver.observe(section);
+  });
+}
 
 applyStoreConfig(publishedConfig);
 loadPublicConfig();
