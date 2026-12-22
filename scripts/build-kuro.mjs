@@ -1,10 +1,19 @@
 import { cp, mkdir, readFile, writeFile, access } from "node:fs/promises";
 import { dynasty, variants, photo } from "../kuro-data.js";
+import { icon } from "./kuro-icons.mjs";
 
 const origin = "https://www.blackswords.lat";
 const route = "/collections/" + dynasty.slug;
-const template = await readFile("index.html", "utf8");
+const zoom = `<button type="button" class="kd-zoom" aria-label="Ampliar foto" title="Ampliar foto" aria-haspopup="dialog">${icon("ZoomIn")}</button>`;
+const detail = `<dialog class="kd-detail" aria-label="Detalle de la prenda">
+      <button type="button" aria-label="Cerrar ampliación" title="Cerrar ampliación" autofocus>${icon("X")}</button>
+      <div tabindex="0" role="region" aria-label="Foto ampliada"></div>
+    </dialog>`;
+const template = (await readFile("index.html", "utf8"))
+  .replace("</main>", "</main>" + detail)
+  .replaceAll('<div class="gallery-controls">', zoom + '<div class="gallery-controls">');
 const cover = variants.find(v => v.key === dynasty.cover);
+const editorialCover = variants.find(v => v.key === dynasty.editorial[0]) || cover;
 const seal = '<span class="kd-seal" lang="ja" aria-hidden="true">黒</span>';
 const arrow = '<span aria-hidden="true">&#8599;</span>';
 const image = (v, side, sizes, priority = false, attrs = "") =>
@@ -13,11 +22,18 @@ const image = (v, side, sizes, priority = false, attrs = "") =>
     ${priority ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" ${attrs}>`;
 
 function hero(home) {
+  const looks = [cover, ...variants.filter(v => v !== cover)];
+  const first = home ? cover : editorialCover;
   return `<section id="kuro" class="kd kd-hero" aria-labelledby="kd-title">
     <div class="kd-photo">
-      ${image(cover, "front", "(max-width: 760px) 100vw, 54vw", true)}
-      <a class="kd-caption" href="${cover.path}">${cover.name} <span>/</span> ${cover.color} ${arrow}</a>
+      ${image(first, "front", "(max-width: 760px) 100vw, 55vw", true, 'draggable="false"')}
     </div>
+    <div class="kd-looks" role="group" aria-label="Estampados de portada">
+      ${looks.map(v => `<button type="button" data-look="${v.id}" aria-pressed="${first === v}" style="--swatch:${v.swatch}" aria-label="${v.color}" title="${v.color}"></button>`).join("")}
+    </div>
+    <a class="kd-caption" href="${first.path}" aria-live="polite">
+      <span>${first.name}</span> <strong>${first.color}</strong> ${arrow}
+    </a>
     <div class="kd-intro">
       <p class="kd-label">Black Swords presents</p>
       <h1 id="kd-title"><span>Kuro ${seal}</span><span>Dynasty</span></h1>
@@ -46,9 +62,19 @@ function collection() {
     <section class="kd-catalog" id="catalogo">
       <p class="kd-label">Minimal design. Maximum presence.</p>
       <h2>Discover the dynasty</h2>
-      <div class="kd-grid">${variants.map(v => `
+      <div class="kd-views">
+        <div role="group" aria-label="Vista de las prendas">
+          <button type="button" data-view="front" aria-pressed="true">Frente</button>
+          <button type="button" data-view="back" aria-pressed="false">Espalda</button>
+        </div>
+        <div class="kd-density" role="group" aria-label="Columnas del catálogo">
+          <button type="button" data-columns="1" aria-label="Una columna" title="Una columna" aria-pressed="true">${icon("Square")}</button>
+          <button type="button" data-columns="2" aria-label="Dos columnas" title="Dos columnas" aria-pressed="false">${icon("LayoutGrid")}</button>
+        </div>
+      </div>
+      <div class="kd-grid" data-columns="1" data-view="front">${variants.map(v => `
         <a href="${v.path}" class="kd-card kd-in" data-kd-id="${v.id}">
-          <div class="kd-pair">${["front","back"].map(side => image(v,side,"(max-width: 960px) 50vw, 25vw")).join("")}</div>
+          <div class="kd-pair">${["front","back"].map(side => image(v,side,"(max-width: 600px) 100vw, (max-width: 960px) 50vw, 25vw")).join("")}</div>
           <h3>${v.name} <span>${arrow}</span></h3>
           <span class="kd-print" style="--swatch:${v.swatch}">${v.color}</span>
           <div class="kd-terms"><strong data-kd-price>S/ ${dynasty.price.toFixed(2)}</strong><span data-kd-status>Stock por confirmar</span></div>
@@ -70,10 +96,11 @@ function product(item) {
     <div class="kd-gallery" data-product-carousel aria-label="Vistas de la prenda">
       ${image(item,"front","(max-width: 760px) 100vw, 50vw", true, 'class="gallery-slide is-active" data-gallery-slide draggable="false"')}
       ${image(item,"back","(max-width: 760px) 100vw, 50vw", false, 'class="gallery-slide" data-gallery-slide draggable="false" aria-hidden="true"')}
+      ${zoom}
       <div class="gallery-controls">
-        <button type="button" aria-label="Foto anterior" class="gallery-arrow" data-gallery-prev>&larr;</button>
+        <button type="button" aria-label="Foto anterior" class="gallery-arrow" data-gallery-prev>${icon("ChevronLeft")}</button>
         <output class="gallery-count" aria-live="polite" data-gallery-count>Frente</output>
-        <button type="button" aria-label="Foto siguiente" class="gallery-arrow" data-gallery-next>&rarr;</button>
+        <button type="button" aria-label="Foto siguiente" class="gallery-arrow" data-gallery-next>${icon("ChevronRight")}</button>
       </div>
     </div>
     <div class="kd-info" id="compra">
@@ -104,7 +131,7 @@ function page(path, content, item) {
     : "KURO DYNASTY | Black Swords — Asian Inspired Streetwear";
   const description = item ? item.type + ". " + item.description :
     "Descubre KURO DYNASTY, la colección de Black Swords inspirada en la cultura asiática, el minimalismo japonés y la estética dark streetwear.";
-  const social = origin + photo(item || cover,"front");
+  const social = origin + photo(item || editorialCover,"front");
   const start = template.indexOf("<title>");
   const end = template.indexOf('<link rel="preconnect"');
   const main = template.indexOf('<main id="top">');
