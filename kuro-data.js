@@ -1,7 +1,7 @@
 // Shared by the static pages, the browser and the store configuration API.
 export const dynasty = {
   id: "kuro-dynasty", slug: "kuro-dynasty", name: "Kuro Dynasty",
-  status: "preview", releaseDate: null,
+  status: "published", price: 89.90, releaseDate: null,
   slogan: "Born in darkness. Built to rule.",
   description: "Una nueva dinastía emerge. Inspirada en la cultura asiática y reinterpretada a través de la oscuridad, la precisión y el minimalismo de Black Swords.",
   cover: "rojo", editorial: ["hueso", "gris"],
@@ -30,13 +30,8 @@ export function normalizeKuro(data) {
   const discountsEnabled = data?.discountsEnabled === true;
   const products = variants.map(item => {
     const source = (Array.isArray(data?.products) && data.products.find(p => p?.id === item.id)) || {};
-    const price = Number.isFinite(source.price) && source.price > 0 && Number.isSafeInteger(Math.round(source.price * 100))
-      && Number(source.price.toFixed(2)) === source.price ? source.price : null;
     const stock = Number.isSafeInteger(source.stock) && source.stock >= 0 ? source.stock : null;
-    const sizes = Array.isArray(source.sizes)
-      ? [...new Set(source.sizes.filter(s => typeof s === "string").map(s => s.trim()).filter(Boolean))]
-      : [];
-    return { id: item.id, price, stock, sizes };
+    return { id: item.id, price: dynasty.price, stock };
   });
   return { products, discountsEnabled };
 }
@@ -45,7 +40,7 @@ export function kuroCatalog(data) {
   const config = normalizeKuro(data);
   return variants.map((item, i) => {
     const record = config.products[i];
-    const complete = record.price !== null && record.stock !== null && record.sizes.length > 0;
+    const complete = record.stock !== null;
     return { ...item, ...record, complete, available: complete && record.stock > 0,
       name: item.name + " / " + item.color, discountsEnabled: config.discountsEnabled };
   });

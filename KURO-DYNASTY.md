@@ -1,13 +1,12 @@
 # Kuro Dynasty | Black Swords
 
-Vista previa editorial; sin autorización de producción. Nombre provisional: Kuro Flame.
+Nombre provisional: Kuro Flame.
 El modelo de venta sigue siendo un pedido individual por WhatsApp con Yape.
 No hay carrito multítem, guía de medidas, fecha ni analítica nueva.
 
 ## Edición comercial
-En Admin > Kuro Dynasty, completar por estampado precio en soles (dos decimales como máximo),
-stock total del estampado y tallas separadas por comas. Cualquier campo vacío deja la compra
-bloqueada. Con datos completos, 0 unidades significa agotado. La casilla de descuentos es
+En Admin > Kuro Dynasty, completar el stock por estampado. Precio fijo S/ 89.90, sin selector de talla.
+Vacío bloquea la compra, 0 significa agotado. La casilla de descuentos es
 opcional, desactivada inicialmente. Guardar borrador no hace públicos los cambios.
 Publicar y confirmar solo con autorización. No guardar datos de prueba en una base compartida.
 La configuración se guarda en la clave aditiva kuro del JSON de tienda, sin migraciones.
@@ -19,7 +18,7 @@ después de guardar stock. Para agregar prendas, añadir un objeto a dynasty.des
 id único, name, type, description y prints. Cada print requiere key única, color y swatch.
 El identificador de inventario es id-key. Cada variante genera /products/id-key.
 Los valores cover y editorial usan la key de la foto correspondiente. El estado editorial
-es preview hasta la aprobación de la campaña. No se ha asignado una fecha.
+es published. No se ha asignado una fecha.
 
 Originales verticales 1024 x 1536, en Black Swords / imagenes tank asiatico:
 rojo sangre (rojo), blanco hueso (hueso), gris oscuro (gris) y palo rosa (rosa);

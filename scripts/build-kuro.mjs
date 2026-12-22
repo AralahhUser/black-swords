@@ -51,7 +51,7 @@ function collection() {
           <div class="kd-pair">${["front","back"].map(side => image(v,side,"(max-width: 960px) 50vw, 25vw")).join("")}</div>
           <h3>${v.name} <span>${arrow}</span></h3>
           <span>${v.type} / ${v.color}</span>
-          <strong data-kd-price>Precio por confirmar</strong><span data-kd-status>Venta pendiente</span>
+          <strong data-kd-price>S/ ${dynasty.price.toFixed(2)}</strong><span data-kd-status>Stock por confirmar</span>
         </a>`).join("")}</div>
     </section>
     <section class="kd-book" aria-label="Lookbook">
@@ -80,13 +80,12 @@ function product(item) {
       <a class="kd-link" href="${route}#catalogo">&larr; Kuro Dynasty</a>
       <h1>${item.name}</h1>
       <p>${item.type} / Negro</p>
-      <strong data-kd-price>Precio por confirmar</strong>
-      <p data-kd-status aria-live="polite">Venta pendiente</p>
+      <strong data-kd-price>S/ ${dynasty.price.toFixed(2)}</strong>
+      <p data-kd-status aria-live="polite">Stock por confirmar</p>
       <p>Estampado: ${item.color}</p>
       <nav class="kd-swatches" aria-label="Color del estampado">
       ${variants.filter(v => v.designId === item.designId).map(v => `<a href="${v.path}" style="--swatch:${v.swatch}" title="${v.color}" aria-label="${v.color}" ${item === v ? 'aria-current="page"' : ''}></a>`).join("")}
       </nav>
-      <p data-kd-sizes>Tallas por confirmar</p>
       <button class="kd-primary" data-kd-buy disabled>Compra no disponible</button>
       <p class="kd-copy">${item.description}</p>
       <p class="kd-copy">Pago por Yape. Entrega por coordinación. <span data-checkout-delivery-note>Envío por cotizar.</span></p>
@@ -123,7 +122,7 @@ function page(path, content, item) {
     .replace('href="styles.css"', 'href="/styles.css"').replace('src="./assets/', 'src="/assets/');
   const header = shell(template.slice(end, main)).replace('class="cart-link" href="/#drop"', 'class="cart-link" href="' + route + '#catalogo"')
     .replace('class="skip-link" href="/#drop"', 'class="skip-link" href="#top"');
-  return template.slice(0,start) + metadata + header + '<main id="top">' + content + shell(template.slice(tail));
+  return template.slice(0,start) + metadata + header + '<main id="top">' + content + shell(template.slice(tail)).replace(/<fieldset class="checkout-field" data-checkout-sizes>[^]*?<\/fieldset>/, "");
 }
 
 await mkdir("dist/collections", {recursive:true});

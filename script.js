@@ -1,5 +1,5 @@
 import { variants, normalizeKuro, kuroCatalog, photo } from "./kuro-data.js";
-import { renderKuro, renderKuroAdmin, readKuroAdmin, setCheckoutSizes } from "./kuro.js";
+import { renderKuro, renderKuroAdmin, readKuroAdmin } from "./kuro.js";
 
 const checkoutModal = document.querySelector("[data-checkout-modal]");
 const checkoutForm = document.querySelector("[data-checkout-form]");
@@ -376,13 +376,12 @@ const updateDeliveryFields = () => {
   }
 };
 
-const openCheckout = (productId, trigger, selectedSize) => {
+const openCheckout = (productId, trigger) => {
   const product = getProductConfig(productId);
   if (!product || product.available === false || (product.stock !== null && product.stock <= 0)) return;
   checkoutTrigger = trigger || null;
   checkoutProductId = product.id;
   checkoutForm?.reset();
-  if (product.sizes) setCheckoutSizes(product.sizes, selectedSize);
   if (checkoutProductIdInput) checkoutProductIdInput.value = product.id;
   if (checkoutProductInput) checkoutProductInput.value = product.name;
   updateCheckoutPrice();
@@ -390,7 +389,7 @@ const openCheckout = (productId, trigger, selectedSize) => {
   checkoutModal?.classList.add("is-open");
   checkoutModal?.setAttribute("aria-hidden", "false");
   document.body.classList.add("checkout-active");
-  (checkoutModal?.querySelector("input[name='size']:checked") || checkoutModal?.querySelector("input[name='size']"))?.focus();
+  (checkoutModal?.querySelector("input[name='size']") || checkoutDelivery)?.focus();
 };
 
 const closeCheckout = () => {
@@ -419,7 +418,7 @@ if (kuroDetail) {
   updateGallery(kuroDetail, kuroDetail.dataset.productId);
   const buy = kuroDetail.querySelector("[data-kd-buy]");
   buy.addEventListener("click", () => {
-    openCheckout(kuroDetail.dataset.productId, buy, kuroDetail.querySelector("[name=kd-size]:checked")?.value);
+    openCheckout(kuroDetail.dataset.productId, buy);
   });
 }
 
@@ -439,15 +438,15 @@ checkoutForm?.addEventListener("submit", (event) => {
   const rawAddress = String(formData.get("address") || "").replace(/\s+/g, " ").trim();
   const address = delivery === "Recojo coordinado" ? "No aplica, recojo coordinado" : rawAddress;
   const { code, discount, price } = updateCheckoutPrice();
-  if (!product || !size || !delivery || (!address && delivery !== "Recojo coordinado")) {
+  if (!product || (!product.designId && !size) || !delivery || (!address && delivery !== "Recojo coordinado")) {
     checkoutForm.reportValidity();
     return;
   }
-  if (product.available === false || (product.sizes && !product.sizes.includes(size))) return;
+  if (product.available === false) return;
   const dropName = product.designId ? product.collection : product.collection === "DBZ" ? "DBZ" : "Spider-Man";
   const message = [
     `Hola, Black Swords. Quiero pedir ${product.name} del drop ${dropName}.`,
-    `Talla: ${size}`,
+    ...(product.designId ? [] : [`Talla: ${size}`]),
     `Precio de la prenda: S/ ${product.price.toFixed(2)}`,
     `Código de descuento: ${discount ? code : "No aplicado"}`,
     `Total con descuento: S/ ${price.toFixed(2)}`,

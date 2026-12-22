@@ -3,14 +3,18 @@ import assert from "node:assert/strict";
 import { normalizeConfig, defaultConfig } from "../api/_lib/config.js";
 import { kuroCatalog, variants, normalizeKuro } from "../kuro-data.js";
 
-const fixture = { id: variants[0].id, sizes: ["TEST"], stock: 2, price: 1.25 };
+const fixture = { id: variants[0].id, stock: 2, price: 89.90 };
 const catalog = data => kuroCatalog({products:[data]});
 
-test("No new SKU is available until all commercial fields are published", () => {
+test("Only published stock enables Kuro checkout at the fixed price", () => {
   assert.ok(kuroCatalog().every(p => !p.available && !p.complete));
-  for (const value of [{stock: -1},{stock:null},{stock:1.1},{price:null},{price:0},{price:1.111},{sizes:[" "]},{sizes:null}]) {
+  for (const value of [{stock: -1},{stock:null},{stock:1.1},{stock:""}]) {
     assert.equal(catalog({...fixture,...value})[0].complete, false);
   }
+  const live = catalog({...fixture, price: 1.25, sizes:["M"]})[0];
+  assert.ok(live.available && !("sizes" in live));
+  assert.equal(live.price, 89.90);
+  assert.ok(kuroCatalog().every(p => p.price === 89.90));
   const sold = catalog({...fixture,stock:0})[0];
   assert.ok(sold.complete && !sold.available);
 });

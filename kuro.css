@@ -144,12 +144,6 @@
 .kd-swatches { display: flex; gap: 8px; margin: 10px 0 22px; }
 .kd-swatches a { width: 46px; height: 46px; background: var(--swatch); background-clip: content-box; padding: 5px; border: 1px solid transparent; }
 .kd-swatches a[aria-current], .kd-swatches a:hover { border-color: var(--ivory); }
-.kd-options { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-.kd-options label { position: relative; }
-.kd-options input { position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-.kd-options span { display: grid; place-items: center; min-width: 46px; min-height: 46px; padding: 0 12px; border: 1px solid var(--steel); }
-.kd-options input:checked + span { background: var(--ivory); color: var(--ink); }
-.kd-options input:focus-visible + span { outline: 2px solid var(--ivory); outline-offset: 2px; }
 [data-kd-admin] { margin-block: 16px; }
 [data-kd-admin] .admin-product-row { grid-template-columns: repeat(auto-fit,minmax(min(160px,100%),1fr)); }
 @media (min-width: 1650px) {

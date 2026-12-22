@@ -45,6 +45,12 @@
 
       <main id="top">
         <!-- kuro:launch -->
+        <nav id="collections" class="collection-index" aria-label="Colecciones de Black Swords">
+          <div class="collection-index-label"><span class="kicker">The collections</span><a class="kd-entry" href="/collections/kuro-dynasty">New / Kuro Dynasty &#8599;</a></div>
+          <a href="#drop" data-collection-link="drop"><span class="index-number">01</span><span class="index-name">Spider-Man<small>Current release / 4 pieces</small></span><span class="index-arrow" aria-hidden="true">&#8599;</span></a>
+          <a href="#dbz-drop" data-collection-link="dbz-drop"><span class="index-number">02</span><span class="index-name">Dragon Ball Z<small>Archive collection / 3 pieces</small></span><span class="index-arrow" aria-hidden="true">&#8599;</span></a>
+        </nav>
+
         <section class="hero-section" aria-labelledby="release-title">
           <div class="campaign-index" aria-hidden="true"><span>Black Swords / Campaign 2026</span><span>01 &mdash; 02</span></div>
           <div class="hero-art">
@@ -55,7 +61,7 @@
               alt="Modelos usando la colección Black Swords x Spider-Man en una azotea nocturna"
               width="1632"
               height="964"
-              fetchpriority="high"
+              loading="lazy"
               decoding="async"
             />
           </div>
@@ -67,12 +73,6 @@
             <a class="hero-cta" href="#drop">Explore the drop <span aria-hidden="true">&#8599;</span></a>
           </div>
         </section>
-
-        <nav id="collections" class="collection-index" aria-label="Colecciones de Black Swords">
-          <div class="collection-index-label"><span class="kicker">The collections</span><a class="kd-entry" href="/collections/kuro-dynasty">New / Kuro Dynasty &#8599;</a></div>
-          <a href="#drop" data-collection-link="drop"><span class="index-number">01</span><span class="index-name">Spider-Man<small>Current release / 4 pieces</small></span><span class="index-arrow" aria-hidden="true">&#8599;</span></a>
-          <a href="#dbz-drop" data-collection-link="dbz-drop"><span class="index-number">02</span><span class="index-name">Dragon Ball Z<small>Archive collection / 3 pieces</small></span><span class="index-arrow" aria-hidden="true">&#8599;</span></a>
-        </nav>
 
         <section id="drop" class="drop-section" aria-labelledby="drop-title">
           <div class="section-heading">
@@ -273,7 +273,7 @@
               <input data-discount-code name="discount" type="text" placeholder="Ingresa tu código" autocomplete="off" />
               <small class="discount-status" data-discount-status aria-live="polite"></small>
             </label>
-            <fieldset class="checkout-field">
+            <fieldset class="checkout-field" data-checkout-sizes>
               <legend>Talla</legend>
               <div class="size-options">
                 <label class="size-option">
@@ -374,7 +374,7 @@
 
               <section class="admin-section" aria-labelledby="kd-admin-title">
                 <h3 id="kd-admin-title">Kuro Dynasty</h3>
-                <p class="admin-help">Por estampado: precio en soles, stock total y tallas separadas por comas. Un campo vacío bloquea la venta. Usa 0 unidades para indicar agotado.</p>
+                <p class="admin-help">Precio fijo S/ 89.90 por prenda. Configura el stock por estampado. Déjalo vacío para mantener la venta pendiente o usa 0 para indicar agotado.</p>
                 <div class="admin-product-list" data-kd-admin></div>
                 <label class="admin-toggle"><input type="checkbox" data-kd-discounts /><span>Aplicar códigos a Kuro Dynasty</span></label>
               </section>
