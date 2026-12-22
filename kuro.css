@@ -1,0 +1,221 @@
+.kd-nav, .kd-entry {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  color: var(--red);
+  font: 700 11px/1.4 var(--body);
+}
+.kd-nav { justify-self: end; }
+.kd-nav .cart-link { color: var(--coal); }
+.kd-nav a:first-child, .kd-entry { padding: 10px 0; }
+.kd-nav a:hover, .kd-entry:hover { text-decoration: underline; }
+.kd {
+  --ink: #0b0b0b;
+  --deep: #050505;
+  --blood: #861c25;
+  --crimson: #501017;
+  --ivory: #e3d9c6;
+  --steel: #555;
+  --char: #191919;
+  --edge: max(6%, calc((100% - 1580px)/2));
+  background: var(--ink);
+  color: var(--ivory);
+  font: 500 14px/1.5 var(--body);
+}
+.kd :focus-visible { outline: 2px solid var(--ivory); outline-offset: 3px; }
+.kd :is(h1,h2,h3,p,figure) { margin: 0; }
+.kd :is(h1,h2,h3) { font: 700 64px/.9 var(--display); text-wrap: balance; }
+.kd-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 46% 54%;
+  --frame: clamp(650px, 81svh, 940px);
+  min-height: var(--frame);
+  background: var(--deep);
+  overflow: hidden;
+}
+.kd-photo {
+  position: absolute;
+  inset: 0 0 0 43%;
+  z-index: -1;
+  display: grid;
+  justify-items: center;
+  background: #312a28;
+  mask-image: linear-gradient(to right, transparent, black 30%);
+}
+.kd-photo img {
+  height: 100%;
+  position: absolute;
+  width: min(100%, calc(var(--frame) * .86));
+  object-fit: cover;
+  object-position: 50% 32%;
+  mask-image: linear-gradient(to right, transparent, black 13% 87%, transparent);
+}
+.kd-caption, .kd-tag {
+  position: absolute;
+  right: 8%;
+  bottom: 5%;
+  font: 600 11px/1.5 var(--body);
+  color: #fffefa;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 16px;
+  background: #050505cf;
+}
+.kd-caption span:first-child { color: #bc7278; }
+.kd-caption span:last-child { font-size: 17px; }
+.kd-caption:hover { background: var(--blood); }
+.kd-tag { top: 6%; right: 4.5%; bottom: auto; background: transparent; padding: 0; }
+.kd-tag::before { content: ""; width: 7px; height: 7px; background: var(--blood); }
+.kd-intro { align-self: center; padding: 56px 0 56px 15%; }
+.kd-label { display: flex; align-items: center; gap: 14px; font-size: 12px; font-weight: 700; }
+.kd-label::before { content: ""; width: 40px; height: 2px; background: var(--blood); }
+.kd-intro h1 { margin: 40px 0 16px; font-size: 144px; line-height: .79; }
+.kd-intro h1 > span { display: flex; align-items: flex-start; gap: 22px; }
+.kd-seal {
+  display: inline-grid;
+  place-content: center;
+  font: 700 42px/1 "Yu Mincho", "Noto Serif CJK JP", serif;
+  width: 64px;
+  aspect-ratio: 1;
+  background: var(--blood);
+  color: var(--ivory);
+  border: 3px double var(--deep);
+}
+.kd-intro .kd-seal { margin-top: 3px; transform: rotate(-5deg); }
+.kd-motto { font: 500 27px/1.1 var(--display); }
+.kd .kd-copy { color: #c0bbb3; text-transform: none; line-height: 1.7; font-size: 15px; }
+.kd-intro .kd-copy { margin-top: 18px; max-width: 428px; }
+.kd-actions { display: flex; gap: 30px; align-items: center; flex-wrap: wrap; margin-top: 32px; }
+.kd-primary, .kd-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  font: 700 12px/1.35 var(--body);
+  text-transform: uppercase;
+  transition: background-color .3s, color .3s;
+}
+.kd-primary { background: var(--blood); color: #fffefa; padding: 0 22px; gap: 26px; border: 0; }
+.kd-primary span { font-size: 21px; font-weight: 400; }
+.kd-primary:not(:disabled):hover { color: var(--ink); background: var(--ivory); }
+.kd-primary:disabled { cursor: not-allowed; background: var(--char); color: #bbb6ae; }
+.kd-link { position: relative; }
+.kd-link::after { position: absolute; content: ""; inset: auto 0 10px; height: 1px; background: var(--ivory); transition: transform .35s; transform-origin: left; }
+.kd-link:hover::after { transform: scaleX(.55); }
+.kd-story, .kd-catalog, .kd-book, .kd-product { padding: 96px var(--edge); }
+.kd-story { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+.kd-story h2 { font-size: 84px; }
+.kd-story strong { display: block; margin-top: 12px; color: var(--ivory); }
+.kd-catalog { background: var(--deep); }
+.kd-catalog h2 { margin: 24px 0 36px; }
+.kd-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 32px 18px; }
+.kd-card { font-size: 13px; color: #bdb8af; text-transform: none; }
+.kd-card h3 { font-size: 30px; text-transform: uppercase; margin: 20px 0 5px; display: flex; justify-content: space-between; color: var(--ivory); }
+.kd-card h3 > span { font: 20px/1 var(--body); }
+.kd-card strong { display: block; margin-top: 12px; color: var(--ivory); }
+.kd-pair { position: relative; aspect-ratio: 2/3; overflow: hidden; background: var(--char); }
+.kd-pair img { position: absolute; width: 100%; height: 100%; object-fit: contain; transition: opacity .45s, transform .7s; }
+.kd-pair img:last-child { opacity: 0; }
+@media (hover:hover) {
+  .kd-card:hover img:last-child { opacity: 1; transform: scale(1.025); }
+}
+.kd-book { display: grid; grid-template-columns: 1fr .75fr; gap: 9%; align-items: start; }
+.kd-book figure:last-child { margin-top: 34%; }
+.kd-book img { width: 100%; height: auto; }
+.kd-book figcaption { margin-top: 16px; font-size: 12px; }
+.kd-end { text-align: center; padding: 80px 18px 112px; background: var(--deep); }
+.kd-end h2 { margin: 36px 0 14px; }
+.kd-end p { font-size: 12px; }
+.kd-archive { display: flex; justify-content: space-between; padding: 26px var(--edge); border-top: 1px solid var(--crimson); }
+.kd-archive a { padding: 14px 0; }
+.kd-archive span { margin-left: 10px; }
+.kd-product { display: grid; grid-template-columns: 1.15fr 1fr; gap: 8%; align-items: start; padding-block: 48px 80px; }
+.kd-gallery { position: relative; background: var(--char); touch-action: pan-y pinch-zoom; aspect-ratio: 2/3; width: min(100%,54svh); justify-self: center; }
+.kd-gallery img { object-fit: contain; }
+.kd-info { max-width: 460px; align-self: center; }
+.kd-info h1 { margin: 28px 0 6px; }
+.kd-info [data-kd-price] { display: block; margin-top: 20px; font-size: 18px; }
+.kd-info [data-kd-status] { color: #bdb8af; margin: 4px 0 28px; text-transform: none; }
+.kd-info .kd-primary { margin: 18px 0 10px; width: 100%; }
+.kd-info .kd-copy { margin-top: 12px; }
+.kd-swatches { display: flex; gap: 8px; margin: 10px 0 22px; }
+.kd-swatches a { width: 46px; height: 46px; background: var(--swatch); background-clip: content-box; padding: 5px; border: 1px solid transparent; }
+.kd-swatches a[aria-current], .kd-swatches a:hover { border-color: var(--ivory); }
+.kd-options { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.kd-options label { position: relative; }
+.kd-options input { position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.kd-options span { display: grid; place-items: center; min-width: 46px; min-height: 46px; padding: 0 12px; border: 1px solid var(--steel); }
+.kd-options input:checked + span { background: var(--ivory); color: var(--ink); }
+.kd-options input:focus-visible + span { outline: 2px solid var(--ivory); outline-offset: 2px; }
+[data-kd-admin] { margin-block: 16px; }
+[data-kd-admin] .admin-product-row { grid-template-columns: repeat(auto-fit,minmax(min(160px,100%),1fr)); }
+@media (min-width: 1650px) {
+  .kd-intro h1 { font-size: 174px; }
+}
+@media (max-width: 1230px) {
+  .kd-intro h1 { font-size: 110px; }
+  .kd-intro { padding-left: 11%; }
+  .kd-actions { gap: 16px; }
+  .kd-primary { padding-inline: 16px; gap: 15px; }
+}
+@media (max-width: 960px) {
+  .kd-grid { grid-template-columns: 1fr 1fr; }
+  .kd-intro h1 { font-size: 88px; }
+  .kd-motto { font-size: 23px; }
+  .kd-seal { width: 46px; font-size: 30px; }
+  .kd-actions { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .kd-story h2, .kd-info h1 { font-size: 54px; }
+  .kd-product { gap: 4%; }
+}
+@media (max-width: 760px) {
+  .kd-nav { gap: 10px; }
+  .kd-hero { display: flex; flex-direction: column; min-height: 0; }
+  .kd-photo { position: relative; inset: auto; width: 100%; z-index: auto; background: var(--deep); mask-image: none; }
+  .kd-photo img { position: static; width: min(100%, 508px); height: auto; aspect-ratio: 4/5; object-position: center 35%; mask-image: linear-gradient(black 76%, transparent 100%); }
+  .kd-caption { display: none; }
+  .kd-tag { top: 22px; right: 18px; font-size: 10px; gap: 6px; }
+  .kd-intro { position: relative; width: 100%; padding: 0 6% 36px; margin-top: -60px; display: flex; flex-direction: column; }
+  .kd-intro h1 { font-size: 86px; margin: 22px 0 10px; }
+  .kd-label { font-size: 11px; }
+  .kd-intro .kd-copy { order: 2; margin-top: 12px; font-size: 14px; }
+  .kd-actions { margin-top: 22px; align-items: stretch; }
+  .kd-story, .kd-catalog, .kd-book { padding-block: 52px; }
+  .kd-story, .kd-product { grid-template-columns: minmax(0,1fr); gap: 24px; }
+  .kd h2, .kd-info h1 { font-size: 46px; }
+  .kd-grid { gap: 32px 12px; }
+  .kd-card h3 { font-size: 23px; margin: 16px 0 6px; }
+  .kd-card h3 > span { font-size: 16px; }
+  .kd-card { font-size: 12px; }
+  .kd-book { display: flex; flex-direction: column; gap: 28px; }
+  .kd-book figure { width: 82%; }
+  .kd-book figure:last-child { align-self: flex-end; width: 72%; margin-top: 0; }
+  .kd-end { padding-block: 60px; }
+  .kd-product { padding: 0 0 48px; }
+  .kd-gallery { width: min(100%, 44svh); }
+  .kd-info { padding: 0 var(--edge); width: 100%; max-width: none; }
+  .kd-info h1 { margin-top: 16px; }
+}
+@media (max-width: 700px) {
+  .kd-nav { flex-direction: column-reverse; gap: 0; }
+  .kd-nav a:first-child { padding: 4px 0; font-size: 10px; }
+}
+@media (max-width: 374px) {
+  .kd-intro h1 { font-size: 74px; }
+  .kd-card h3 { font-size: 21px; }
+  .kd-card h3 > span { display: none; }
+  .kd-entry { font-size: 10px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .kd-photo img { animation: kd-enter .75s ease-out; }
+  .kd-intro h1 > span { animation: kd-rise .55s .08s both; }
+  .kd-intro h1 > span + span { animation-delay: .16s; }
+  .kd-motto, .kd-actions { animation: kd-enter .55s .22s both; }
+  @supports (animation-timeline: view()) {
+    .kd-in { animation: kd-enter linear both; animation-timeline: view(); animation-range: entry 0% entry 25%; }
+  }
+}
+@keyframes kd-enter { from { opacity: .55; transform: translateY(10px); } }
+@keyframes kd-rise { from { clip-path: inset(0 0 95%); transform: translateY(12px); } to { clip-path: inset(0 0 0); } }

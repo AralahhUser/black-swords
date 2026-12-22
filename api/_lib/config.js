@@ -1,3 +1,5 @@
+import { normalizeKuro } from "../../kuro-data.js";
+
 export const defaultConfig = {
   catalogVersion: "spider-man-2026",
   releaseTitle: "Black Swords × Spider-Man",
@@ -87,6 +89,7 @@ export const normalizeConfig = (candidate = {}) => {
     .filter((item) => item.code);
   return {
     catalogVersion: defaultConfig.catalogVersion,
+    kuro: normalizeKuro(candidate.kuro),
     releaseTitle: hasCurrentCatalog
       ? String(candidate.releaseTitle || defaultConfig.releaseTitle).trim() || defaultConfig.releaseTitle
       : defaultConfig.releaseTitle,

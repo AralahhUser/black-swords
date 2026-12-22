@@ -1,3 +1,6 @@
+import { variants, normalizeKuro, kuroCatalog, photo } from "./kuro-data.js";
+import { renderKuro, renderKuroAdmin, readKuroAdmin, setCheckoutSizes } from "./kuro.js";
+
 const checkoutModal = document.querySelector("[data-checkout-modal]");
 const checkoutForm = document.querySelector("[data-checkout-form]");
 const checkoutProductIdInput = document.querySelector("[data-checkout-product-id]");
@@ -29,6 +32,10 @@ const adminLogout = document.querySelector("[data-admin-logout]");
 const adminAddDiscount = document.querySelector("[data-admin-add-discount]");
 
 const gallerySources = {
+  ...Object.fromEntries(variants.map(v => [v.id, [
+    { src: photo(v,"front"), view: "frente" },
+    { src: photo(v,"back"), view: "espalda" },
+  ]])),
   "spider-og": [
     { src: "./assets/spider-og-front.webp", view: "frente" },
     { src: "./assets/spider-og-back.webp", view: "espalda" },
@@ -145,6 +152,7 @@ const normalizeStoreConfig = (candidate = {}) => {
     .filter((item) => item.code);
   return {
     catalogVersion: defaultStoreConfig.catalogVersion,
+    kuro: normalizeKuro(candidate.kuro),
     releaseTitle: hasCurrentCatalog
       ? String(candidate.releaseTitle || defaultStoreConfig.releaseTitle).trim() || defaultStoreConfig.releaseTitle
       : defaultStoreConfig.releaseTitle,
@@ -166,7 +174,8 @@ let checkoutProductId = "";
 let checkoutTrigger = null;
 let adminSetupMode = false;
 
-const getProductConfig = (id) => [...publishedConfig.products, ...publishedConfig.legacyProducts]
+let kuroProducts = kuroCatalog(publishedConfig.kuro);
+const getProductConfig = (id) => [...publishedConfig.products, ...publishedConfig.legacyProducts, ...kuroProducts]
   .find((product) => product.id === id) || null;
 
 const setAdminStatus = (message, state = "") => {
@@ -214,7 +223,7 @@ const restartGalleryTimer = (card) => {
   if (!state) return;
   clearInterval(state.timer);
   state.timer = null;
-  if (!state.visible || state.hovered || state.focused || document.hidden
+  if (card.hasAttribute("data-kd-id") || !state.visible || state.hovered || state.focused || document.hidden
       || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   if ((gallerySources[card.dataset.productId] || []).length < 2) return;
   state.timer = window.setInterval(() => {
@@ -296,6 +305,8 @@ const updateProductCard = (card, productId, resetGallery = true) => {
 
 const applyStoreConfig = (config) => {
   const normalized = normalizeStoreConfig(config);
+  kuroProducts = kuroCatalog(normalized.kuro);
+  renderKuro(kuroProducts);
   const releaseTitle = document.querySelector("#release-title");
   if (releaseTitle) releaseTitle.textContent = normalized.releaseTitle;
   document.querySelectorAll("[data-instagram-link]").forEach((link) => {
@@ -365,12 +376,13 @@ const updateDeliveryFields = () => {
   }
 };
 
-const openCheckout = (productId, trigger) => {
+const openCheckout = (productId, trigger, selectedSize) => {
   const product = getProductConfig(productId);
-  if (!product || (product.stock !== null && product.stock <= 0)) return;
+  if (!product || product.available === false || (product.stock !== null && product.stock <= 0)) return;
   checkoutTrigger = trigger || null;
   checkoutProductId = product.id;
   checkoutForm?.reset();
+  if (product.sizes) setCheckoutSizes(product.sizes, selectedSize);
   if (checkoutProductIdInput) checkoutProductIdInput.value = product.id;
   if (checkoutProductInput) checkoutProductInput.value = product.name;
   updateCheckoutPrice();
@@ -378,7 +390,7 @@ const openCheckout = (productId, trigger) => {
   checkoutModal?.classList.add("is-open");
   checkoutModal?.setAttribute("aria-hidden", "false");
   document.body.classList.add("checkout-active");
-  checkoutModal?.querySelector("input[name='size']")?.focus();
+  (checkoutModal?.querySelector("input[name='size']:checked") || checkoutModal?.querySelector("input[name='size']"))?.focus();
 };
 
 const closeCheckout = () => {
@@ -401,6 +413,16 @@ document.querySelectorAll("[data-product-card]").forEach((card) => {
   });
 });
 
+const kuroDetail = document.querySelector(".kd-product");
+if (kuroDetail) {
+  initGallery(kuroDetail);
+  updateGallery(kuroDetail, kuroDetail.dataset.productId);
+  const buy = kuroDetail.querySelector("[data-kd-buy]");
+  buy.addEventListener("click", () => {
+    openCheckout(kuroDetail.dataset.productId, buy, kuroDetail.querySelector("[name=kd-size]:checked")?.value);
+  });
+}
+
 checkoutClose?.addEventListener("click", closeCheckout);
 checkoutDelivery?.addEventListener("change", updateDeliveryFields);
 discountCodeInput?.addEventListener("input", updateCheckoutPrice);
@@ -421,7 +443,8 @@ checkoutForm?.addEventListener("submit", (event) => {
     checkoutForm.reportValidity();
     return;
   }
-  const dropName = product.collection === "DBZ" ? "DBZ" : "Spider-Man";
+  if (product.available === false || (product.sizes && !product.sizes.includes(size))) return;
+  const dropName = product.designId ? product.collection : product.collection === "DBZ" ? "DBZ" : "Spider-Man";
   const message = [
     `Hola, Black Swords. Quiero pedir ${product.name} del drop ${dropName}.`,
     `Talla: ${size}`,
@@ -522,6 +545,7 @@ const renderAdminDiscountList = (config) => {
 
 const renderAdminForm = (config) => {
   const normalized = normalizeStoreConfig(config);
+  renderKuroAdmin(normalized.kuro, createAdminField);
   renderAdminProductList(normalized);
   renderAdminDiscountList(normalized);
   const releaseTitle = document.querySelector("[data-admin-release-title]");
@@ -558,6 +582,7 @@ const readAdminForm = () => {
   }));
   return normalizeStoreConfig({
     catalogVersion: defaultStoreConfig.catalogVersion,
+    kuro: readKuroAdmin(),
     products,
     legacyProducts,
     discounts,
@@ -572,6 +597,7 @@ const readAdminForm = () => {
 };
 
 const saveAdminDraft = () => {
+  if (!document.querySelector("[data-admin-form]").reportValidity()) return Promise.resolve();
   const config = readAdminForm();
   return fetch("/api/admin/config", {
     method: "POST",
@@ -591,6 +617,7 @@ const saveAdminDraft = () => {
 };
 
 const publishAdminChanges = async () => {
+  if (!document.querySelector("[data-admin-form]").reportValidity()) return;
   if (!window.confirm("¿Dar OK y publicar estos cambios en la tienda?")) return;
   const config = readAdminForm();
   try {
@@ -773,4 +800,3 @@ if ("IntersectionObserver" in window) {
 
 applyStoreConfig(publishedConfig);
 loadPublicConfig();
-

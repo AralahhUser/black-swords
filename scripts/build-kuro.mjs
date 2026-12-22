@@ -1,0 +1,141 @@
+import { cp, mkdir, readFile, writeFile, access } from "node:fs/promises";
+import { dynasty, variants, photo } from "../kuro-data.js";
+
+const origin = "https://www.blackswords.lat";
+const route = "/collections/" + dynasty.slug;
+const template = await readFile("index.html", "utf8");
+const cover = variants.find(v => v.key === dynasty.cover);
+const seal = '<span class="kd-seal" lang="ja" aria-hidden="true">黒</span>';
+const arrow = '<span aria-hidden="true">&#8599;</span>';
+const image = (v, side, sizes, priority = false, attrs = "") =>
+  `<img src="${photo(v, side)}" srcset="${photo(v, side, 512)} 512w, ${photo(v, side)} 1024w"
+    sizes="${sizes}" width="1024" height="1536" alt="${v.name}, tank negro con estampado ${v.color.toLowerCase()}, ${side === "front" ? "frente" : "espalda"}"
+    ${priority ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" ${attrs}>`;
+
+function hero(home) {
+  return `<section class="kd kd-hero" aria-labelledby="kd-title">
+    <div class="kd-photo">
+      ${image(cover, "front", "(max-width: 760px) 100vw, 54vw", true)}
+      <a class="kd-caption" href="${cover.path}">${cover.name} <span>/</span> ${cover.color} ${arrow}</a>
+    </div>
+    <div class="kd-intro">
+      <p class="kd-label">Black Swords presents</p>
+      <h1 id="kd-title"><span>Kuro ${seal}</span><span>Dynasty</span></h1>
+      <p class="kd-motto">${dynasty.slogan}</p>
+      ${home ? `<p class="kd-copy">${dynasty.description}</p>` : ""}
+      <div class="kd-actions">
+        <a class="kd-primary" href="${home ? route : '#catalogo'}">${home ? "Explorar colección" : "Ver prendas"} ${arrow}</a>
+        <a class="kd-link" href="/#collections">Ver todos los drops</a>
+      </div>
+    </div>
+    <span class="kd-tag">New collection</span>
+  </section>`;
+}
+
+const archive = `<nav class="kd kd-archive" aria-label="Otras colecciones">
+  <a href="/#drop">Spider-Man ${arrow}</a><a href="/#dbz-drop">Dragon Ball Z ${arrow}</a>
+</nav>`;
+
+function collection() {
+  return hero(false) + `<div class="kd">
+    <section class="kd-story kd-in">
+      <h2>The black<br>empire rises.</h2>
+      <div class="kd-copy">KURO DYNASTY nace de la unión entre la tradición y la oscuridad. Una colección que reinterpreta la cultura asiática mediante siluetas contemporáneas, gráficos precisos y una estética minimalista. Cada diseño representa disciplina, identidad y carácter.
+      <strong>No es una tendencia. Es una dinastía.</strong></div>
+    </section>
+    <section class="kd-catalog" id="catalogo">
+      <p class="kd-label">Minimal design. Maximum presence.</p>
+      <h2>Discover the dynasty</h2>
+      <div class="kd-grid">${variants.map(v => `
+        <a href="${v.path}" class="kd-card kd-in" data-kd-id="${v.id}">
+          <div class="kd-pair">${["front","back"].map(side => image(v,side,"(max-width: 960px) 50vw, 25vw")).join("")}</div>
+          <h3>${v.name} <span>${arrow}</span></h3>
+          <span>${v.type} / ${v.color}</span>
+          <strong data-kd-price>Precio por confirmar</strong><span data-kd-status>Venta pendiente</span>
+        </a>`).join("")}</div>
+    </section>
+    <section class="kd-book" aria-label="Lookbook">
+      ${dynasty.editorial.map((key,i) => {
+        const item = variants.find(v => v.key === key);
+        return `<figure class="kd-in">${image(item, "back", "(max-width: 760px) 80vw, 50vw")}
+          <figcaption>0${i+1} / ${item.color} &middot; Espalda</figcaption></figure>`;
+      }).join("")}
+    </section>
+    <section class="kd-end kd-in">${seal}<h2>Born in darkness.<br>Built to rule.</h2><p>Black Swords / Kuro Dynasty</p></section>
+  </div>` + archive;
+}
+
+function product(item) {
+  return `<article class="kd kd-product" data-kd-id="${item.id}" data-product-id="${item.id}">
+    <div class="kd-gallery" data-product-carousel aria-label="Vistas de la prenda">
+      ${image(item,"front","(max-width: 760px) 100vw, 50vw", true, 'class="gallery-slide is-active" data-gallery-slide draggable="false"')}
+      ${image(item,"back","(max-width: 760px) 100vw, 50vw", false, 'class="gallery-slide" data-gallery-slide draggable="false" aria-hidden="true"')}
+      <div class="gallery-controls">
+        <button type="button" aria-label="Foto anterior" class="gallery-arrow" data-gallery-prev>&larr;</button>
+        <output class="gallery-count" data-gallery-count>1 / 2</output>
+        <button type="button" aria-label="Foto siguiente" class="gallery-arrow" data-gallery-next>&rarr;</button>
+      </div>
+    </div>
+    <div class="kd-info">
+      <a class="kd-link" href="${route}#catalogo">&larr; Kuro Dynasty</a>
+      <h1>${item.name}</h1>
+      <p>${item.type} / Negro</p>
+      <strong data-kd-price>Precio por confirmar</strong>
+      <p data-kd-status aria-live="polite">Venta pendiente</p>
+      <p>Estampado: ${item.color}</p>
+      <nav class="kd-swatches" aria-label="Color del estampado">
+      ${variants.filter(v => v.designId === item.designId).map(v => `<a href="${v.path}" style="--swatch:${v.swatch}" title="${v.color}" aria-label="${v.color}" ${item === v ? 'aria-current="page"' : ''}></a>`).join("")}
+      </nav>
+      <p data-kd-sizes>Tallas por confirmar</p>
+      <button class="kd-primary" data-kd-buy disabled>Compra no disponible</button>
+      <p class="kd-copy">${item.description}</p>
+      <p class="kd-copy">Pago por Yape. Entrega por coordinación. <span data-checkout-delivery-note>Envío por cotizar.</span></p>
+    </div>
+  </article>` + archive;
+}
+
+function page(path, content, item) {
+  const title = item ? item.name + " / " + item.color + " | Kuro Dynasty | Black Swords"
+    : "KURO DYNASTY | Black Swords — Asian Inspired Streetwear";
+  const description = item ? item.type + ". " + item.description :
+    "Descubre KURO DYNASTY, la colección de Black Swords inspirada en la cultura asiática, el minimalismo japonés y la estética dark streetwear.";
+  const social = origin + photo(item || cover,"front");
+  const start = template.indexOf("<title>");
+  const end = template.indexOf('<link rel="preconnect"');
+  const main = template.indexOf('<main id="top">');
+  const tail = template.indexOf("</main>");
+  if (!(start > 0 && start < end && end < main && main < tail)) throw Error("Revisar plantilla de tienda");
+  const metadata = `<title>${title}</title>
+    <meta name="description" content="${description}">
+    <link rel="canonical" href="${origin + path}">
+    <meta property="og:title" content="${title}">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="${origin + path}">
+    <meta property="og:image" content="${social}">
+    <meta property="og:description" content="${description}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="${social}">
+    <meta name="twitter:title" content="${title}">
+    <meta name="twitter:description" content="${description}">`;
+  const shell = html => html.replaceAll('href="#drop"', 'href="/#drop"')
+    .replaceAll('href="#collections"', 'href="/#collections"').replaceAll('href="#dbz-drop"', 'href="/#dbz-drop"')
+    .replace('href="#top" aria-label', 'href="/" aria-label')
+    .replace('href="styles.css"', 'href="/styles.css"').replace('src="./assets/', 'src="/assets/');
+  const header = shell(template.slice(end, main)).replace('class="cart-link" href="/#drop"', 'class="cart-link" href="' + route + '#catalogo"')
+    .replace('class="skip-link" href="/#drop"', 'class="skip-link" href="#top"');
+  return template.slice(0,start) + metadata + header + '<main id="top">' + content + shell(template.slice(tail));
+}
+
+await mkdir("dist/collections", {recursive:true});
+await mkdir("dist/products", {recursive:true});
+for (const file of ["assets","styles.css","script.js","kuro.css","kuro-data.js","kuro.js"])
+  await cp(file, "dist/" + file, {recursive:true});
+for (const item of variants) {
+  for (const side of ["front","back"]) for (const w of [512,1024]) await access("dist" + photo(item,side,w));
+  await writeFile("dist" + item.path + ".html", page(item.path, product(item), item));
+}
+await writeFile("dist/index.html", template.replace("<!-- kuro:launch -->",hero(true)));
+await writeFile("dist" + route + ".html", page(route,collection()));
+const paths = ["/",route,...variants.map(v => v.path)];
+await writeFile("dist/sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map(p=>`<url><loc>${origin+p}</loc></url>`).join("")}</urlset>`);

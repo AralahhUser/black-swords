@@ -21,6 +21,7 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="/kuro.css" />
   </head>
   <body>
     <a class="skip-link" href="#drop">Ir a las prendas</a>
@@ -36,10 +37,14 @@
             <img src="./assets/black-swords-logo-transparent.png" alt="Black Swords" width="859" height="409" />
           </span>
         </a>
-        <a class="cart-link" href="#drop" lang="es" aria-label="Ver prendas y comprar">Comprar</a>
+        <div class="kd-nav">
+          <a href="/collections/kuro-dynasty">Kuro Dynasty</a>
+          <a class="cart-link" href="#drop" lang="es" aria-label="Ver prendas y comprar">Comprar</a>
+        </div>
       </header>
 
       <main id="top">
+        <!-- kuro:launch -->
         <section class="hero-section" aria-labelledby="release-title">
           <div class="campaign-index" aria-hidden="true"><span>Black Swords / Campaign 2026</span><span>01 &mdash; 02</span></div>
           <div class="hero-art">
@@ -57,14 +62,14 @@
           <div class="hero-content">
             <div class="campaign-title">
               <p class="eyebrow">Collection 01 / Current release</p>
-              <h1 id="release-title">Black Swords × Spider-Man</h1>
+            <h2 id="release-title">Black Swords × Spider-Man</h2>
             </div>
             <a class="hero-cta" href="#drop">Explore the drop <span aria-hidden="true">&#8599;</span></a>
           </div>
         </section>
 
         <nav id="collections" class="collection-index" aria-label="Colecciones de Black Swords">
-          <div class="collection-index-label"><span class="kicker">The collections</span><span class="index-caption">Two worlds. One identity.</span></div>
+          <div class="collection-index-label"><span class="kicker">The collections</span><a class="kd-entry" href="/collections/kuro-dynasty">New / Kuro Dynasty &#8599;</a></div>
           <a href="#drop" data-collection-link="drop"><span class="index-number">01</span><span class="index-name">Spider-Man<small>Current release / 4 pieces</small></span><span class="index-arrow" aria-hidden="true">&#8599;</span></a>
           <a href="#dbz-drop" data-collection-link="dbz-drop"><span class="index-number">02</span><span class="index-name">Dragon Ball Z<small>Archive collection / 3 pieces</small></span><span class="index-arrow" aria-hidden="true">&#8599;</span></a>
         </nav>
@@ -313,7 +318,7 @@
         </div>
         <div class="footer-directory">
           <div class="footer-heading"><h2>Stay in the dark.</h2><p>Black Swords / Independent streetwear</p></div>
-          <div class="footer-links"><span class="footer-label">Collections</span><a href="#drop">Spider-Man</a><a href="#dbz-drop">Dragon Ball Z</a></div>
+          <div class="footer-links"><span class="footer-label">Collections</span><a href="/collections/kuro-dynasty">Kuro Dynasty</a><a href="#drop">Spider-Man</a><a href="#dbz-drop">Dragon Ball Z</a></div>
           <div class="footer-links"><span class="footer-label">Follow the journey</span><a data-instagram-link href="https://www.instagram.com/blackswords_official/" target="_blank" rel="noopener">Instagram <span aria-hidden="true">&#8599;</span></a><a href="#top">Back to top <span aria-hidden="true">&#8593;</span></a></div>
         </div>
         <div class="footer-bottom">
@@ -367,6 +372,12 @@
                 <p class="admin-help">Deja el stock vacío para ilimitado. Usa 0 para marcar una opción como agotada.</p>
               </section>
 
+              <section class="admin-section" aria-labelledby="kd-admin-title">
+                <h3 id="kd-admin-title">Kuro Dynasty</h3>
+                <p class="admin-help">Por estampado: precio en soles, stock total y tallas separadas por comas. Un campo vacío bloquea la venta. Usa 0 unidades para indicar agotado.</p>
+                <div class="admin-product-list" data-kd-admin></div>
+                <label class="admin-toggle"><input type="checkbox" data-kd-discounts /><span>Aplicar códigos a Kuro Dynasty</span></label>
+              </section>
               <section class="admin-section" aria-labelledby="admin-discounts-title">
                 <div class="admin-section-heading">
                   <div>
@@ -433,7 +444,6 @@
         </div>
       </div>
     </div>
-    <script src="script.js"></script>
+    <script type="module" src="/script.js"></script>
   </body>
 </html>
-

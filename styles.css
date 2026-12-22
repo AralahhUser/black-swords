@@ -273,7 +273,7 @@ img {
   font: 10px / 1.5 var(--body);
 }
 
-.hero-content h1,
+.hero-content h2,
 .archive-feature-content h2 {
   max-width: 850px;
   margin: 10px 0 0;
@@ -1181,7 +1181,7 @@ img {
     display: none;
   }
 
-  .hero-content h1,
+  .hero-content h2,
   .archive-feature-content h2 {
     font-size: 48px;
   }
@@ -1276,7 +1276,7 @@ img {
     background: var(--coal);
   }
 
-  .hero-content h1,
+  .hero-content h2,
   .archive-feature-content h2 {
     margin-top: 10px;
     font-size: 38px;
@@ -1498,4 +1498,3 @@ img {
     grid-column: auto;
   }
 }
-
