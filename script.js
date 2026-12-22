@@ -11,7 +11,7 @@ const discountCodeInput = document.querySelector("[data-discount-code]");
 const discountStatus = document.querySelector("[data-discount-status]");
 const checkoutDelivery = document.querySelector("[data-checkout-delivery]");
 const checkoutAddress = document.querySelector("[data-checkout-address]");
-const checkoutDeliveryNote = document.querySelector("[data-checkout-delivery-note]");
+const checkoutDeliveryNote = checkoutForm.querySelector("[data-checkout-delivery-note]");
 const checkoutClose = document.querySelector("[data-checkout-close]");
 const adminModal = document.querySelector("[data-admin-modal]");
 const adminOpen = document.querySelector("[data-admin-open]");
@@ -213,7 +213,9 @@ const updateGallery = (card, productId, nextIndex = 0) => {
     slide.setAttribute("aria-hidden", String(!active));
   });
   if (count) {
-    count.textContent = `${state.current + 1} / ${sources.length}`;
+    count.textContent = card.hasAttribute("data-kd-id")
+      ? sources[state.current].view
+      : `${state.current + 1} / ${sources.length}`;
     count.setAttribute("aria-label", `Imagen ${state.current + 1} de ${sources.length}`);
   }
 };
@@ -254,6 +256,12 @@ const initGallery = (card) => {
     }
   });
   const media = card.querySelector("[data-product-carousel]");
+  media?.addEventListener("keydown", (event) => {
+    if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+    event.preventDefault();
+    updateGallery(card, card.dataset.productId, state.current + (event.key === "ArrowLeft" ? -1 : 1));
+    restartGalleryTimer(card);
+  });
   media?.addEventListener("pointerdown", (event) => {
     if (!event.isPrimary || event.pointerType === "mouse" || event.target.closest("button")) return;
     state.pointerStart = { id: event.pointerId, x: event.clientX, y: event.clientY };
@@ -362,12 +370,11 @@ const updateCheckoutPrice = () => {
 const updateDeliveryFields = () => {
   if (!checkoutDelivery || !checkoutAddress) return;
   const isPickup = checkoutDelivery.value === "Recojo coordinado";
+  checkoutAddress.closest("label").hidden = isPickup;
   checkoutAddress.required = !isPickup;
-  checkoutAddress.placeholder = isPickup
-    ? "No es necesario para recojo coordinado"
-    : checkoutDelivery.value === "Envío a provincias"
-      ? "Ciudad o provincia, dirección o referencia"
-      : "Distrito, dirección o punto de entrega";
+  checkoutAddress.placeholder = checkoutDelivery.value === "Envío a provincias"
+    ? "Ciudad o provincia, dirección o referencia"
+    : "Distrito, dirección o punto de entrega";
   if (isPickup) checkoutAddress.value = "";
   if (checkoutDeliveryNote) {
     checkoutDeliveryNote.textContent = checkoutDelivery.value
@@ -449,10 +456,10 @@ checkoutForm?.addEventListener("submit", (event) => {
     ...(product.designId ? [] : [`Talla: ${size}`]),
     `Precio de la prenda: S/ ${product.price.toFixed(2)}`,
     `Código de descuento: ${discount ? code : "No aplicado"}`,
-    `Total con descuento: S/ ${price.toFixed(2)}`,
+    `Total${discount ? " con descuento" : ""}: S/ ${price.toFixed(2)}`,
     `Entrega: ${delivery}`,
     `Datos de entrega: ${address}`,
-    `Costo de envío: ${publishedConfig.deliveryNote}`,
+    ...(delivery === "Recojo coordinado" ? [] : [`Costo de envío: ${publishedConfig.deliveryNote}`]),
     "Quisiera coordinar el pago por Yape.",
   ].join("\n");
   const number = publishedConfig.whatsappNumber.replace(/\D/g, "");
@@ -777,6 +784,20 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
+const shopMenu = document.querySelector(".shop-menu");
+document.addEventListener("click", (event) => {
+  if (shopMenu.open && (!shopMenu.contains(event.target) || event.target.closest("a"))) shopMenu.open = false;
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && shopMenu.open) {
+    shopMenu.open = false;
+    shopMenu.querySelector("summary").focus();
+  }
+});
+shopMenu.addEventListener("focusout", (event) => {
+  if (event.relatedTarget && !shopMenu.contains(event.relatedTarget)) shopMenu.open = false;
+});
+
 const collectionLinks = [...document.querySelectorAll("[data-collection-link]")];
 const setActiveCollection = (id) => {
   collectionLinks.forEach((link) => {
@@ -784,7 +805,7 @@ const setActiveCollection = (id) => {
     else link.removeAttribute("aria-current");
   });
 };
-setActiveCollection("drop");
+setActiveCollection("kuro");
 if ("IntersectionObserver" in window) {
   const collectionObserver = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {

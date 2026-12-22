@@ -10,7 +10,6 @@
   --line: #d2d1ca;
   --display: "Teko", "Arial Narrow", Impact, sans-serif;
   --body: Arial, Helvetica, sans-serif;
-  --wordmark: "Germania One", Georgia, serif;
   --gutter: clamp(20px, 4vw, 64px);
 }
 
@@ -20,7 +19,7 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 100px;
+  scroll-padding-top: 88px;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -144,6 +143,39 @@ img {
   line-height: .9;
 }
 
+.shop-menu { position: relative; }
+.shop-menu summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  list-style: none;
+  cursor: pointer;
+}
+.shop-menu summary::-webkit-details-marker { display: none; }
+.shop-menu summary::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-bottom: 4px;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+}
+.shop-menu[open] summary::after { transform: translateY(3px) rotate(225deg); }
+.shop-links {
+  position: absolute;
+  top: calc(100% + 12px);
+  left: -14px;
+  width: min(285px, calc(100vw - 32px));
+  padding: 4px 18px;
+  background: var(--warm);
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 28px #0002;
+}
+.main-nav .shop-links a { display: flex; align-items: center; justify-content: space-between; min-height: 54px; font-size: 12px; }
+.shop-links a + a { border-top: 1px solid var(--line); }
+.shop-links small { color: var(--red); }
 .cart-link {
   justify-self: end;
   min-height: 42px;
@@ -286,49 +318,27 @@ img {
 
 .collection-index {
   display: grid;
-  grid-template-columns: 1fr 1.15fr 1.15fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: stretch;
   padding: 0 var(--gutter);
   border-bottom: 1px solid var(--line);
   background: var(--warm);
-  scroll-margin-top: 88px;
-}
-
-.collection-index-label,
-.collection-index > a {
-  min-width: 0;
-  padding: 28px 0;
-}
-
-.collection-index-label {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 8px;
-}
-
-.collection-index-label .kicker {
-  color: var(--coal);
-  font: 700 11px / 1.5 var(--body);
-}
-
-.index-caption,
-.index-name small {
-  color: var(--muted);
-  font: 11px / 1.6 var(--body);
-  text-transform: none;
 }
 
 .collection-index > a {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 22px;
-  padding-left: 32px;
-  border-left: 1px solid var(--line);
+  padding: 38px 0 36px 8%;
   transition: background .2s ease;
 }
-
+.collection-index > a + a { border-left: 1px solid var(--line); }
+.collection-index > a:first-child small { color: var(--red); }
+.index-name small {
+  color: var(--muted);
+  font: 12px/1.5 var(--body);
+  text-transform: none;
+}
 .collection-index > a:hover {
   background: var(--mist);
 }
@@ -351,15 +361,10 @@ img {
   transform: scaleX(1);
 }
 
-.index-number {
-  color: var(--red);
-  font: 12px / 1 var(--body);
-}
-
 .index-name {
   display: grid;
-  gap: 5px;
-  font-size: 28px;
+  gap: 6px;
+  font-size: 32px;
   font-style: normal;
   line-height: 1;
 }
@@ -383,7 +388,6 @@ img {
   max-width: 1800px;
   margin: 0 auto;
   padding: 76px var(--gutter) 84px;
-  scroll-margin-top: 88px;
 }
 
 .product-buy,
@@ -876,6 +880,21 @@ img {
   border: 0;
 }
 
+.checkout-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 14px;
+  padding: 14px;
+  background: var(--warm);
+  border-block: 1px solid var(--line);
+  font: 700 15px/1.4 var(--body);
+  text-transform: none;
+}
+.checkout-summary > div:last-of-type { text-align: right; }
+.checkout-summary output { display: block; margin-top: 4px; overflow-wrap: anywhere; }
+.checkout-summary p { grid-column: 1 / -1; margin: 0; font-size: 13px; color: var(--red-dark); }
+.checkout-summary span { text-transform: uppercase; }
+.checkout-summary span,
 .checkout-field > span,
 .checkout-field legend,
 .admin-field > span,
@@ -1177,7 +1196,7 @@ img {
     gap: 18px;
   }
 
-  .main-nav a:nth-child(3) {
+  .main-nav > a:nth-child(3) {
     display: none;
   }
 
@@ -1186,23 +1205,9 @@ img {
     font-size: 48px;
   }
 
-  .collection-index {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .collection-index-label {
-    grid-column: 1 / -1;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    padding: 20px 0;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .collection-index > a:nth-child(2) {
-    padding-left: 0;
-    border-left: 0;
-  }
+  .collection-index > a { padding: 30px 0 28px 14px; }
+  .index-arrow { padding: 0 12px; }
+  .index-name { font-size: 26px; }
 
   .product-grid,
   #drop .product-grid,
@@ -1221,7 +1226,7 @@ img {
 
 @media (max-width: 700px) {
   html {
-    scroll-padding-top: 84px;
+    scroll-padding-top: calc(66px + max(8px, env(safe-area-inset-top)));
   }
 
   .site-header {
@@ -1238,7 +1243,7 @@ img {
     font-size: 11px;
   }
 
-  .main-nav a:not(:first-child) {
+  .main-nav > a {
     display: none;
   }
 
@@ -1293,46 +1298,24 @@ img {
   }
 
   .collection-index {
-    scroll-margin-top: 74px;
+    grid-template-columns: 1fr;
+    padding-block: 14px;
   }
-
-  .collection-index-label {
-    padding: 22px 0 16px;
-    gap: 16px;
-  }
-
-  .index-caption {
-    font-size: 10px;
-  }
-
-  .collection-index > a {
-    align-items: start;
-    gap: 10px;
-    padding: 20px 0 22px 18px;
-  }
-
-  .index-number {
-    padding-top: 3px;
-    font-size: 10px;
-  }
-
+  .collection-index > a { padding: 0; min-height: 64px; }
+  .collection-index > a + a { border-left: 0; border-top: 1px solid var(--line); }
+  .collection-index > a::after { display: none; }
   .index-name {
-    gap: 7px;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
     font-size: 23px;
+    padding-top: 4px;
   }
-
-  .index-name small {
-    max-width: 125px;
-    font-size: 10px;
-  }
-
-  .index-arrow {
-    display: none;
-  }
-
+  .index-name small { font-size: 11px; padding-bottom: 4px; }
+  .index-arrow { padding: 0 0 0 14px; font-size: 19px; }
   .drop-section {
     padding: 48px var(--gutter) 56px;
-    scroll-margin-top: 74px;
   }
 
   .section-heading {
@@ -1443,6 +1426,12 @@ img {
   .admin-panel h2 {
     padding-right: 48px;
     font-size: 44px;
+  }
+
+  .checkout-panel h2 {
+    padding-right: 0;
+    margin: 24px 0 14px;
+    font-size: 36px;
   }
 
   .admin-heading {

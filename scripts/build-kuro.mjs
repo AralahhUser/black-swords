@@ -13,7 +13,7 @@ const image = (v, side, sizes, priority = false, attrs = "") =>
     ${priority ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" ${attrs}>`;
 
 function hero(home) {
-  return `<section class="kd kd-hero" aria-labelledby="kd-title">
+  return `<section id="kuro" class="kd kd-hero" aria-labelledby="kd-title">
     <div class="kd-photo">
       ${image(cover, "front", "(max-width: 760px) 100vw, 54vw", true)}
       <a class="kd-caption" href="${cover.path}">${cover.name} <span>/</span> ${cover.color} ${arrow}</a>
@@ -50,8 +50,8 @@ function collection() {
         <a href="${v.path}" class="kd-card kd-in" data-kd-id="${v.id}">
           <div class="kd-pair">${["front","back"].map(side => image(v,side,"(max-width: 960px) 50vw, 25vw")).join("")}</div>
           <h3>${v.name} <span>${arrow}</span></h3>
-          <span>${v.type} / ${v.color}</span>
-          <strong data-kd-price>S/ ${dynasty.price.toFixed(2)}</strong><span data-kd-status>Stock por confirmar</span>
+          <span class="kd-print" style="--swatch:${v.swatch}">${v.color}</span>
+          <div class="kd-terms"><strong data-kd-price>S/ ${dynasty.price.toFixed(2)}</strong><span data-kd-status>Stock por confirmar</span></div>
         </a>`).join("")}</div>
     </section>
     <section class="kd-book" aria-label="Lookbook">
@@ -72,23 +72,29 @@ function product(item) {
       ${image(item,"back","(max-width: 760px) 100vw, 50vw", false, 'class="gallery-slide" data-gallery-slide draggable="false" aria-hidden="true"')}
       <div class="gallery-controls">
         <button type="button" aria-label="Foto anterior" class="gallery-arrow" data-gallery-prev>&larr;</button>
-        <output class="gallery-count" data-gallery-count>1 / 2</output>
+        <output class="gallery-count" aria-live="polite" data-gallery-count>Frente</output>
         <button type="button" aria-label="Foto siguiente" class="gallery-arrow" data-gallery-next>&rarr;</button>
       </div>
     </div>
-    <div class="kd-info">
-      <a class="kd-link" href="${route}#catalogo">&larr; Kuro Dynasty</a>
-      <h1>${item.name}</h1>
-      <p>${item.type} / Negro</p>
-      <strong data-kd-price>S/ ${dynasty.price.toFixed(2)}</strong>
-      <p data-kd-status aria-live="polite">Stock por confirmar</p>
-      <p>Estampado: ${item.color}</p>
+    <div class="kd-info" id="compra">
+      <div class="kd-context">
+        <a class="kd-link" href="${route}#catalogo">&larr; Kuro Dynasty</a>
+        <span>${item.type} / Negro</span>
+      </div>
+      <div class="kd-heading">
+        <h1>${item.name}</h1>
+        <strong data-kd-price>S/ ${dynasty.price.toFixed(2)}</strong>
+      </div>
+      <div class="kd-terms">
+        <p>Estampado: <strong>${item.color}</strong></p>
+        <span data-kd-status aria-live="polite">Stock por confirmar</span>
+      </div>
       <nav class="kd-swatches" aria-label="Color del estampado">
       ${variants.filter(v => v.designId === item.designId).map(v => `<a href="${v.path}" style="--swatch:${v.swatch}" title="${v.color}" aria-label="${v.color}" ${item === v ? 'aria-current="page"' : ''}></a>`).join("")}
       </nav>
       <button class="kd-primary" data-kd-buy disabled>Compra no disponible</button>
       <p class="kd-copy">${item.description}</p>
-      <p class="kd-copy">Pago por Yape. Entrega por coordinación. <span data-checkout-delivery-note>Envío por cotizar.</span></p>
+      <p class="kd-delivery">Pago por Yape &middot; <span data-checkout-delivery-note>Envío por cotizar.</span></p>
     </div>
   </article>` + archive;
 }
@@ -120,8 +126,8 @@ function page(path, content, item) {
     .replaceAll('href="#collections"', 'href="/#collections"').replaceAll('href="#dbz-drop"', 'href="/#dbz-drop"')
     .replace('href="#top" aria-label', 'href="/" aria-label')
     .replace('href="styles.css"', 'href="/styles.css"').replace('src="./assets/', 'src="/assets/');
-  const header = shell(template.slice(end, main)).replace('class="cart-link" href="/#drop"', 'class="cart-link" href="' + route + '#catalogo"')
-    .replace('class="skip-link" href="/#drop"', 'class="skip-link" href="#top"');
+  const header = shell(template.slice(end, main)).replace('class="cart-link" href="/#collections"', 'class="cart-link" href="' + (item ? "#compra" : "#catalogo") + '"')
+    .replace('class="skip-link" href="/#collections"', 'class="skip-link" href="#top"');
   return template.slice(0,start) + metadata + header + '<main id="top">' + content + shell(template.slice(tail)).replace(/<fieldset class="checkout-field" data-checkout-sizes>[^]*?<\/fieldset>/, "");
 }
 

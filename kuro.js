@@ -5,6 +5,7 @@ export function renderKuro(products) {
     const product = products.find(p => p.id === node.dataset.kdId);
     if (!product) continue;
     const { price, complete, available, stock } = product;
+    node.dataset.available = String(available);
     node.querySelector("[data-kd-price]").textContent = "S/ " + price.toFixed(2);
     node.querySelector("[data-kd-status]").textContent = !complete ? "Stock por confirmar" : available ? "Disponible" : "Agotado";
     const buy = node.querySelector("[data-kd-buy]");
@@ -37,12 +38,17 @@ export function renderKuroAdmin(config, createField) {
     const row = document.createElement("div");
     row.className = "admin-product-row";
     row.dataset.kdRow = product.id;
-    row.append(createField({ label:item.name, value:item.color, readOnly:true }));
-    const field = createField({ label:"Stock (unidades)", type:"number", value:product.stock ?? "" });
+    const print = document.createElement("div");
+    print.className = "kd-admin-print";
+    print.style.setProperty("--swatch", item.swatch);
+    const design = document.createElement("small");
+    design.textContent = item.name;
+    print.append(design, item.color);
+    const field = createField({ label:"Stock", type:"number", value:product.stock ?? "" });
     const input = field.querySelector("input");
     Object.assign(input, { name:"stock", min:"0", step:"1", inputMode:"numeric" });
     input.setAttribute("aria-label", "Stock de " + item.color);
-    row.append(field);
+    row.append(print, field);
     list.append(row);
   }
 }

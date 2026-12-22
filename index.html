@@ -3,32 +3,37 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Black Swords | Archive</title>
-    <meta
-      name="description"
-      content="Black Swords archive: campañas, drops y prendas forjadas en sombra, energía y caos."
-    />
-    <meta property="og:title" content="Black Swords | Archive" />
-    <meta property="og:description" content="Campañas y drops de Black Swords." />
-    <meta property="og:url" content="https://black-swords.vercel.app/" />
-    <meta property="og:image" content="https://black-swords.vercel.app/assets/spiderman-cover.png" />
+    <title>Black Swords | Kuro Dynasty</title>
+    <meta name="description" content="Descubre Kuro Dynasty, la nueva colección de Black Swords. Explora los drops de Spider-Man y Dragon Ball Z." />
+    <link rel="canonical" href="https://www.blackswords.lat/" />
+    <meta property="og:title" content="Black Swords | Kuro Dynasty" />
+    <meta property="og:description" content="Kuro Flame en cuatro estampados. Descubre la nueva colección de Black Swords." />
+    <meta property="og:url" content="https://www.blackswords.lat/" />
+    <meta property="og:image" content="https://www.blackswords.lat/assets/kuro/rojo-front-1024.webp" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Germania+One&family=Teko:wght@500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="/kuro.css" />
   </head>
   <body>
-    <a class="skip-link" href="#drop">Ir a las prendas</a>
+    <a class="skip-link" href="#collections">Ir a las prendas</a>
     <div class="site-shell">
       <header class="site-header">
         <nav class="main-nav" aria-label="Navegación principal">
-          <a href="#drop">Shop</a>
+          <details class="shop-menu">
+            <summary>Shop</summary>
+            <div class="shop-links">
+              <a href="/collections/kuro-dynasty#catalogo">Kuro Dynasty <small>New</small></a>
+              <a href="#drop">Spider-Man</a>
+              <a href="#dbz-drop">Dragon Ball Z</a>
+            </div>
+          </details>
           <a href="#collections">Collections</a>
           <a data-instagram-link href="https://www.instagram.com/blackswords_official/" target="_blank" rel="noopener">Instagram</a>
         </nav>
@@ -39,16 +44,25 @@
         </a>
         <div class="kd-nav">
           <a href="/collections/kuro-dynasty">Kuro Dynasty</a>
-          <a class="cart-link" href="#drop" lang="es" aria-label="Ver prendas y comprar">Comprar</a>
+          <a class="cart-link" href="#collections" lang="es" aria-label="Ver prendas y comprar">Comprar</a>
         </div>
       </header>
 
       <main id="top">
         <!-- kuro:launch -->
         <nav id="collections" class="collection-index" aria-label="Colecciones de Black Swords">
-          <div class="collection-index-label"><span class="kicker">The collections</span><a class="kd-entry" href="/collections/kuro-dynasty">New / Kuro Dynasty &#8599;</a></div>
-          <a href="#drop" data-collection-link="drop"><span class="index-number">01</span><span class="index-name">Spider-Man<small>Current release / 4 pieces</small></span><span class="index-arrow" aria-hidden="true">&#8599;</span></a>
-          <a href="#dbz-drop" data-collection-link="dbz-drop"><span class="index-number">02</span><span class="index-name">Dragon Ball Z<small>Archive collection / 3 pieces</small></span><span class="index-arrow" aria-hidden="true">&#8599;</span></a>
+          <a href="/collections/kuro-dynasty#catalogo" data-collection-link="kuro">
+            <span class="index-name">Kuro Dynasty<small>New drop / 4 prints</small></span>
+            <span class="index-arrow" aria-hidden="true">&#8599;</span>
+          </a>
+          <a href="#drop" data-collection-link="drop">
+            <span class="index-name">Spider-Man<small>Collection 01 / 4 pieces</small></span>
+            <span class="index-arrow" aria-hidden="true">&#8599;</span>
+          </a>
+          <a href="#dbz-drop" data-collection-link="dbz-drop">
+            <span class="index-name">Dragon Ball Z<small>Collection 02 / 3 pieces</small></span>
+            <span class="index-arrow" aria-hidden="true">&#8599;</span>
+          </a>
         </nav>
 
         <section class="hero-section" aria-labelledby="release-title">
@@ -67,7 +81,7 @@
           </div>
           <div class="hero-content">
             <div class="campaign-title">
-              <p class="eyebrow">Collection 01 / Current release</p>
+              <p class="eyebrow">Collection 01 / Spider-Man series</p>
             <h2 id="release-title">Black Swords × Spider-Man</h2>
             </div>
             <a class="hero-cta" href="#drop">Explore the drop <span aria-hidden="true">&#8599;</span></a>
@@ -77,7 +91,7 @@
         <section id="drop" class="drop-section" aria-labelledby="drop-title">
           <div class="section-heading">
             <div>
-              <p class="kicker"><span class="section-number">01</span> Current release</p>
+              <p class="kicker"><span class="section-number">01</span> Spider-Man series</p>
               <h2 id="drop-title">Spider-Man</h2>
             </div>
             <span class="section-count">04 pieces / Spider-Man universe</span>
@@ -260,14 +274,17 @@
           <h2 id="checkout-title">Finalizar compra</h2>
           <form class="checkout-form" data-checkout-form>
             <input data-checkout-product-id name="product-id" type="hidden" />
-            <label class="checkout-field">
-              <span>Producto</span>
-              <input data-checkout-product name="product" type="text" readonly />
-            </label>
-            <label class="checkout-field">
-              <span>Precio de la prenda</span>
-              <input data-checkout-price name="price" type="text" value="S/ 129.00" readonly />
-            </label>
+            <div class="checkout-summary">
+              <div>
+                <span>Producto</span>
+                <output data-checkout-product name="product"></output>
+              </div>
+              <div>
+                <span>Precio</span>
+                <output data-checkout-price name="price"></output>
+              </div>
+              <p>Pago por Yape</p>
+            </div>
             <label class="checkout-field discount-field" data-discount-field hidden>
               <span>Código de descuento</span>
               <input data-discount-code name="discount" type="text" placeholder="Ingresa tu código" autocomplete="off" />
@@ -299,10 +316,6 @@
               <span>Dirección o referencia</span>
               <textarea name="address" data-checkout-address rows="3" placeholder="Distrito, dirección o punto de entrega"></textarea>
               <small class="checkout-help" data-checkout-delivery-note>Envío por cotizar.</small>
-            </label>
-            <label class="checkout-field">
-              <span>Método de pago</span>
-              <input name="payment" type="text" value="Yape" readonly />
             </label>
             <button class="checkout-submit" type="submit">Finalizar compra</button>
             <p class="checkout-note">Solicita el código QR de Yape por WhatsApp al +51 947 178 845.</p>
