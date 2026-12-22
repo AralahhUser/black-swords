@@ -6,13 +6,13 @@ export const dynasty = {
   description: "Una nueva dinastía emerge. Inspirada en la cultura asiática y reinterpretada a través de la oscuridad, la precisión y el minimalismo de Black Swords.",
   cover: "rojo", editorial: ["hueso", "gris"],
   designs: [{
-    id: "kuro-flame", name: "Kuro Flame", type: "Tank Top", // Provisional name.
+    id: "kuro-flame", type: "Tank Top",
     description: "Tipografía japonesa sobre el pecho, llamas lineales en los costados y una estrella en la espalda. Una silueta negra de corte ajustado.",
     prints: [
-      { key: "rojo", color: "Rojo sangre", swatch: "#861c25" },
-      { key: "hueso", color: "Blanco hueso", swatch: "#e3d9c6" },
-      { key: "gris", color: "Gris oscuro", swatch: "#555555" },
-      { key: "rosa", color: "Palo rosa", swatch: "#bf628b" },
+      { key: "rojo", name: "Shura Blood", color: "Rojo sangre", swatch: "#861c25" },
+      { key: "hueso", name: "Bone Inferno", color: "Blanco hueso", swatch: "#e3d9c6" },
+      { key: "gris", name: "Kuro Flame", color: "Gris oscuro", swatch: "#555555" },
+      { key: "rosa", name: "Sakura", color: "Palo rosa", swatch: "#bf628b" },
     ],
   }],
 };

@@ -6,6 +6,15 @@ import { kuroCatalog, variants, normalizeKuro } from "../kuro-data.js";
 const fixture = { id: variants[0].id, stock: 2, price: 89.90 };
 const catalog = data => kuroCatalog({products:[data]});
 
+test("Print names in orders retain their existing stock IDs", () => {
+  assert.deepEqual(Object.fromEntries(kuroCatalog().map(p => [p.id, p.name])), {
+    "kuro-flame-rojo": "Shura Blood / Rojo sangre",
+    "kuro-flame-hueso": "Bone Inferno / Blanco hueso",
+    "kuro-flame-gris": "Kuro Flame / Gris oscuro",
+    "kuro-flame-rosa": "Sakura / Palo rosa",
+  });
+});
+
 test("Only published stock enables Kuro checkout at the fixed price", () => {
   assert.ok(kuroCatalog().every(p => !p.available && !p.complete));
   for (const value of [{stock: -1},{stock:null},{stock:1.1},{stock:""}]) {

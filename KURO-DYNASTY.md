@@ -1,6 +1,5 @@
 # Kuro Dynasty | Black Swords
 
-Nombre provisional: Kuro Flame.
 El modelo de venta sigue siendo un pedido individual por WhatsApp con Yape.
 No hay carrito multítem, guía de medidas, fecha ni analítica nueva.
 
@@ -13,9 +12,9 @@ La configuración se guarda en la clave aditiva kuro del JSON de tienda, sin mig
 No se descuenta inventario por abrir WhatsApp; la venta se confirma por el canal habitual.
 
 ## Catálogo y fotografía
-En kuro-data.js cambiar name de un diseño para renombrarlo. No cambiar los identificadores
+En kuro-data.js cambiar name de cada estampado para renombrarlo. No cambiar los identificadores
 después de guardar stock. Para agregar prendas, añadir un objeto a dynasty.designs con
-id único, name, type, description y prints. Cada print requiere key única, color y swatch.
+id único, type, description y prints. Cada print requiere key única, name, color y swatch.
 El identificador de inventario es id-key. Cada variante genera /products/id-key.
 Los valores cover y editorial usan la key de la foto correspondiente. El estado editorial
 es published. No se ha asignado una fecha.
