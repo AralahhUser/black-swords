@@ -261,6 +261,15 @@ export function initShinobi(openCheckout) {
       quick.scrollTop = 0;
     };
   }
+  document.addEventListener("click",event=>{
+    const trigger = event.target.closest("[data-quick-design]");
+    if (!trigger || !quick) return;
+    const flame = flames.find(f=>f.id===trigger.dataset.quickDesign);
+    if (!flame) return;
+    selectFlame(quick.querySelector(".sl-panel"),flame);
+    quick.showModal();
+    quick.scrollTop = 0;
+  });
   cartDialog.querySelector("[data-checkout]").onclick = () => {
     if (!checkoutProduct()) return;
     cartDialog.close();

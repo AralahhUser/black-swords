@@ -23,91 +23,14 @@
     <link rel="stylesheet" href="/shinobi.css" />
     <link rel="stylesheet" href="/modules/ui/shell.css" />
     <link rel="stylesheet" href="/modules/ui/tokens.css" />
+    <link rel="stylesheet" href="/modules/ui/base.css" />
+    <link rel="stylesheet" href="/modules/ui/store.css" />
   </head>
-  <body>
+  <body class="bs-store">
     <!-- shell:header -->
 
-      <main id="top">
-        <!-- kuro:launch -->
-        <nav id="collections" class="collection-index" aria-label="Colecciones de Black Swords">
-          <a href="/collections/kuro-dynasty#catalogo" data-collection-link="kuro">
-            <span class="index-name">Kuro Dynasty<small>Original series / 4 prints</small></span>
-            <span class="index-arrow" aria-hidden="true">&#8599;</span>
-          </a>
-          <a href="#drop" data-collection-link="drop">
-            <span class="index-name">Spider-Man<small>Collection 01 / 4 pieces</small></span>
-            <span class="index-arrow" aria-hidden="true">&#8599;</span>
-          </a>
-          <a href="#dbz-drop" data-collection-link="dbz-drop">
-            <span class="index-name">Dragon Ball Z<small>Collection 02 / 3 pieces</small></span>
-            <span class="index-arrow" aria-hidden="true">&#8599;</span>
-          </a>
-        </nav>
-
-        <section class="hero-section" aria-labelledby="release-title">
-          <div class="campaign-index" aria-hidden="true"><span>Black Swords / Campaign 2026</span><span>01 &mdash; 02</span></div>
-          <div class="hero-art">
-            <img
-              src="./assets/spiderman-cover.webp"
-              srcset="./assets/spiderman-cover-mobile.webp 900w, ./assets/spiderman-cover.webp 1632w"
-              sizes="100vw"
-              alt="Modelos usando la colección Black Swords x Spider-Man en una azotea nocturna"
-              width="1632"
-              height="964"
-              loading="lazy"
-              decoding="async"
-            />
-          </div>
-          <div class="hero-content">
-            <div class="campaign-title">
-              <p class="eyebrow">Collection 01 / Spider-Man series</p>
-            <h2 id="release-title">Black Swords × Spider-Man</h2>
-            </div>
-            <a class="hero-cta" href="#drop">Explore the drop <span aria-hidden="true">&#8599;</span></a>
-          </div>
-        </section>
-
-        <section id="drop" class="drop-section" aria-labelledby="drop-title">
-          <div class="section-heading">
-            <div>
-              <p class="kicker"><span class="section-number">01</span> Spider-Man series</p>
-              <h2 id="drop-title">Spider-Man</h2>
-            </div>
-            <span class="section-count">04 pieces / Spider-Man universe</span>
-          </div>
-
-          <div class="product-grid">
-            <!-- catalog:spider-man -->
-          </div>
-        </section>
-
-        <section id="archive-feature" class="archive-feature" aria-labelledby="archive-feature-title">
-          <div class="campaign-index" aria-hidden="true"><span>Black Swords / From the archive</span><span>02 &mdash; 02</span></div>
-          <div class="archive-feature-media">
-            <img src="./assets/black-swords-cover-20260919.webp" srcset="./assets/black-swords-cover-20260919-mobile.webp 900w, ./assets/black-swords-cover-20260919.webp 1632w" sizes="100vw" alt="Campaña Dragon Ball Z de Black Swords con las prendas Gohan y Trunkz" width="1632" height="964" loading="lazy" decoding="async" />
-          </div>
-          <div class="archive-feature-content">
-            <div class="campaign-title">
-              <p class="eyebrow">Collection 02 / Energy without limits</p>
-              <h2 id="archive-feature-title">Dragon Ball Z</h2>
-            </div>
-            <a class="hero-cta" href="#dbz-drop">Explore the archive <span aria-hidden="true">&#8599;</span></a>
-          </div>
-        </section>
-
-        <section id="dbz-drop" class="drop-section drop-section-legacy" aria-labelledby="dbz-drop-title">
-          <div class="section-heading">
-            <div>
-              <p class="kicker"><span class="section-number">02</span> Archive collection</p>
-              <h2 id="dbz-drop-title">Dragon Ball Z</h2>
-            </div>
-            <span class="section-count">03 pieces / Pump cover series</span>
-          </div>
-
-          <div class="product-grid">
-            <!-- catalog:dragon-ball-z -->
-          </div>
-        </section>
+      <main id="top" class="bs-view">
+        <!-- store:home -->
       </main>
 
       <div class="checkout-modal" data-checkout-modal lang="es" aria-hidden="true">

@@ -1,6 +1,7 @@
 import { flames, fabrics, chapter, productPath, photoPath, imageAlt, money, skuFor } from "../shinobi-data.js";
 import { icon } from "./kuro-icons.mjs";
 
+import { catalogBlock, related } from "./storefront.mjs";
 const number = f => String(flames.indexOf(f) + 1).padStart(2, "0");
 const tone = f => `--accent:${f.accent};--ambient:${f.ambient}`;
 const picture = (f, side, sizes, priority = false, attrs = "") => `<img
@@ -58,8 +59,8 @@ function panel(f, mode) {
   const detail = mode === "product";
   const quick = mode === "quick";
   const tag = detail ? "h1" : "h2";
-  return `<section class="sl sl-panel sl-${mode}" data-flame="${f.id}" style="${tone(f)}">
-    <div class="sl-visual">
+  return `<section class="sl sl-panel sl-${mode}${detail ? " bs-pdp" : ""}" data-flame="${f.id}" style="${detail ? "" : tone(f)}">
+    <div class="sl-visual${detail ? " bs-pdp-visual" : ""}">
       <div class="sl-images" data-product-carousel>
         ${picture(f,"front","(max-width: 700px) 100vw, 50vw",detail,'class="gallery-slide is-active" data-side-image="front"')}
         ${picture(f,"back","(max-width: 700px) 100vw, 50vw",false,'class="gallery-slide" data-side-image="back" aria-hidden="true"')}
@@ -68,7 +69,7 @@ function panel(f, mode) {
       </div>
       ${sides(f,detail)}
     </div>
-    <div class="sl-info"${detail ? ' id="compra"' : ''}>
+    <div class="sl-info${detail ? " bs-pdp-info" : ""}"${detail ? ' id="compra"' : ''}>
       <p class="sl-meta"><span data-index>${number(f)} / 04</span> Kuro Dynasty / Shinobi Legacy</p>
       <${tag} data-name aria-live="polite">${f.name}</${tag}>
       ${quick ? "" : `<p class="sl-inspo">Inspiración: <span data-inspiration>${f.inspiration}</span></p>
@@ -81,26 +82,9 @@ function panel(f, mode) {
         <span>Talla única · <span data-version>Lightweight</span></span><b data-price>${money(fabrics[0].cents)}</b>
         <span data-sku>${skuFor(f,fabrics[0])}</span><span data-state>Stock pendiente</span>
       </div>
-      <div class="sl-purchase">${quantity}<button type="button" class="sl-cta" data-add disabled>Agregar al carrito</button></div>
+      <div class="sl-purchase">${quantity}<button type="button" class="sl-cta${detail ? " bs-button" : ""}" data-add disabled>Agregar al carrito</button></div>
       ${detail ? `<p class="sl-shipping">Pago por Yape · <span data-checkout-delivery-note>Envío por cotizar.</span></p>` : `<a class="sl-link" data-detail href="${productPath(f)}">Ver ficha completa ${icon("ArrowUpRight")}</a>`}
     </div>
-  </section>`;
-}
-
-export function grid() {
-  return `<section class="sl sl-catalog" id="catalogo">
-    <div class="sl-heading"><div><p>Kuro Dynasty / Tribal tank series</p><h2>Shinobi Legacy</h2></div>
-      <a class="sl-link" href="${chapter}#fabric">Comparar telas ${icon("ArrowUpRight")}</a></div>
-    <div class="sl-grid">${flames.map(f=>`<article class="sl-card" data-card="${f.id}" style="${tone(f)}">
-      <a class="sl-images" href="${productPath(f)}">
-        ${["front","back"].map(side=>picture(f,side,"(max-width: 540px) 100vw, (max-width: 980px) 50vw, 25vw",false,`data-side-image="${side}" aria-hidden="${side==='back'}"`)).join("")}
-      </a>
-      ${sides(f)}
-      <p>Shinobi Legacy / Talla única</p>
-      <h3><a href="${productPath(f)}">${f.name} ${icon("ArrowUpRight")}</a></h3>
-      <span>Lightweight / Heavyweight</span><strong data-start>Stock por confirmar</strong>
-      <button class="sl-outline" type="button" data-quick aria-haspopup="dialog">Compra rápida</button>
-    </article>`).join("")}</div>
   </section>`;
 }
 
@@ -118,7 +102,7 @@ export function collection() {
         <strong>${v.label} · ${money(v.cents)}</strong><p class="sl-copy">${v.description}</p>
         <small>Talla única / Cuatro diseños</small></article>`).join("")}</div>
     </section>
-    ${grid()}
+    ${catalogBlock({collection:"shinobi-legacy",title:"Shinobi Legacy",quick:true})}
     <section class="sl-book"><h2>The Shinobi Archive</h2>
       ${flames.map(f=>`<article style="${tone(f)}">
         <div>${["front","back"].map(side=>picture(f,side,"(max-width: 700px) 50vw, 36vw")).join("")}</div>
@@ -134,7 +118,7 @@ export function product(f) {
     <a class="sl-mobile-buy" href="#compra"><span></span><strong>Elegir tela &darr;</strong></a>
     <nav class="sl-more" aria-label="Otros diseños">${flames.filter(v=>v!==f).map(v=>
       `<a href="${productPath(v)}" style="${tone(v)}">${v.name} ${icon("ArrowUpRight")}</a>`
-    ).join("")}</nav></div>`;
+    ).join("")}</nav>${related(f.id,"shinobi-legacy")}</div>`;
 }
 
 const close = tool("X","Cerrar",'class="sl-close" data-close');

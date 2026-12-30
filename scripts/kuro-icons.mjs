@@ -48,6 +48,7 @@ const paths = {
   LayoutGrid: '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
   ZoomIn: '<circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/><line x1="11" x2="11" y1="8" y2="14"/><line x1="8" x2="14" y1="11" y2="11"/>',
   X: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  Search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>',
   ChevronLeft: '<path d="m15 18-6-6 6-6"/>',
   ChevronRight: '<path d="m9 18 6-6-6-6"/>',
   Minus: '<path d="M5 12h14"/>',

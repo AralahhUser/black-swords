@@ -31,7 +31,7 @@ const media = (img, index) => `<img src="${escapeHtml(img.src)}"
   loading="lazy" decoding="async" ${index ? "hidden" : ""}>`;
 
 // The link navigates to the original purchase surface; this component never adds to a cart.
-export function productCard(product) {
+export function productCard(product,{quick = false} = {}) {
   const {state,label} = cardStock(product);
   const name = escapeHtml(product.name);
   const href = escapeHtml(product.href);
@@ -45,6 +45,8 @@ export function productCard(product) {
     <p class="bs-price">${cardPrice(product)}</p>
     <p class="bs-stock">${label}</p>
     <a class="bs-button bs-card-link" href="${href}" aria-label="Ver ${name}">Ver prenda</a>
+    ${quick && product.collectionId==="shinobi-legacy" ?
+      `<button class="bs-button bs-button--secondary" type="button" data-quick-design="${escapeHtml(product.productId)}" aria-haspopup="dialog">Compra rápida</button>` : ""}
   </article>`;
 }
 

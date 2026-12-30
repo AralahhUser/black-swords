@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import { execFileSync, spawn } from "node:child_process";
 import { once } from "node:events";
-import { canonical, fabricSelection, outputPath, proposedAliases, routes } from "../modules/routes.js";
+import { canonical, fabricSelection, historicalPaths, outputPath, proposedAliases, routes } from "../modules/routes.js";
 import { collections } from "../modules/collections/registry.js";
 import { catalogSnapshot } from "../modules/catalog/index.js";
 
@@ -17,16 +17,16 @@ const paths = [
     "curse-flame","crimson-flame","chaos-flame","rose-flame"].map(id=>"/products/"+id),
 ];
 
-test("Build keeps eleven published paths, hashes, direct images and canonical sitemap",()=>{
+test("Build keeps 11 published paths and adds 11 storefront routes",()=>{
   execFileSync(process.execPath,["scripts/build-kuro.mjs"],{cwd:root});
-  assert.deepEqual(new Set(routes.map(r=>r.path)),new Set(paths));
-  assert.equal(routes.length,11);
+  assert.deepEqual(new Set(historicalPaths),new Set(paths));
+  assert.equal(routes.length,22);
   const sitemap = load("sitemap.xml");
   for (const {path,anchors,theme} of routes) {
     const html = load(outputPath(path));
     assert.ok(html.includes('rel="canonical" href="'+canonical(path)+'"'),path);
     assert.ok(sitemap.includes("<loc>"+canonical(path)+"</loc>"),path);
-    assert.equal(html.includes('<main id="top" data-theme='),Boolean(theme),path);
+    assert.equal(/<main id="top"[^>]*data-theme=/.test(html),Boolean(theme),path);
     for (const id of anchors) assert.ok(hasId(html,id),path+"#"+id);
     for (let [,url] of html.matchAll(/(?:src|poster|srcset|href)="([^"]+)"/g)) {
       for (const ref of url.split(", ").map(s=>s.split(" ")[0])) {
@@ -38,9 +38,11 @@ test("Build keeps eleven published paths, hashes, direct images and canonical si
   }
   for (const p of catalogSnapshot().products) {
     const url = new URL(p.href,canonical("/"));
-    assert.ok(paths.includes(url.pathname));
+    assert.ok(routes.some(r=>r.path === url.pathname));
     if (url.hash) assert.ok(hasId(load(outputPath(url.pathname)),url.hash.slice(1)),p.href);
   }
+  assert.equal((load("index.html").match(/data-store-catalog/g)||[]).length,1);
+  assert.ok(!load("index.html").includes('data-product-card data-card-id'));
   assert.equal(proposedAliases["/collections/shinobi-legacy"],paths[2]);
   assert.ok(!sitemap.includes("/__v2/"));
   assert.ok(!existsSync(new URL("scripts/catalog-fixtures.mjs",dist)));

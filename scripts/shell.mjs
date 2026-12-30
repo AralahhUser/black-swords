@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { icon } from "./kuro-icons.mjs";
 import { homeAnchors, homeLink } from "../modules/routes.js";
 
 const [header, footer] = await Promise.all(["header","footer"].map(part=>
@@ -8,7 +9,9 @@ export function sharedShell(part, { path = "/", buy = "#catalogo", bag = "" } = 
   let html = part === "header" ? header : footer;
   html = html.replace('class="cart-link" href="#collections"',`class="cart-link" href="${buy}"`)
     .replace('href="#collections">Ir a las prendas',`href="${path === "/" ? "#collections" : "#top"}">Ir a las prendas`)
-    .replace("<!-- shinobi:bag -->",bag);
+    .replace("<!-- shinobi:bag -->",bag)
+    .replace("<!-- shell:search -->", `<a href="/shop#busqueda" class="bs-search" aria-label="Buscar prendas" title="Buscar prendas">${icon("Search")}</a>`);
+  if (["/collections","/shop"].includes(path)) html = html.replace('href="'+path+'"','href="'+path+'" aria-current="page"');
   if (path !== "/") {
     for (const id of homeAnchors.filter(id=>!["top","catalogo"].includes(id))) {
       html = html.replaceAll(`href="#${id}"`,`href="${homeLink(path,id)}"`);

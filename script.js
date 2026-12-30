@@ -5,6 +5,8 @@ import { renderKuro, renderKuroAdmin, readKuroAdmin } from "./kuro.js";
 
 import { legacyDefaults, legacyDesigns, legacyPriceCents } from "./modules/catalog/legacy.js";
 
+import { initStoreView, updateStoreView } from "./modules/ui/storefront.js";
+
 const checkoutModal = document.querySelector("[data-checkout-modal]");
 const checkoutForm = document.querySelector("[data-checkout-form]");
 const checkoutProductIdInput = document.querySelector("[data-checkout-product-id]");
@@ -310,7 +312,9 @@ const loadPublicConfig = async () => {
     publishedConfig = normalizeStoreConfig(await response.json());
     draftConfig = cloneConfig(publishedConfig);
     applyStoreConfig(publishedConfig);
+    updateStoreView("ready",publishedConfig);
   } catch (error) {
+    updateStoreView("error");
     console.warn("Black Swords backend unavailable; using local Spider-Man defaults.", error);
   }
 };
@@ -400,6 +404,7 @@ document.querySelectorAll("[data-product-card]").forEach((card) => {
   card.querySelector("[data-checkout-open]")?.addEventListener("click", () => {
     openCheckout(card.dataset.productId, card.querySelector("[data-checkout-open]"));
   });
+  if (card.hasAttribute("data-legacy-pdp")) return;
   card.addEventListener("click", (event) => {
     if (Date.now() - (card._galleryState?.swipedAt || 0) < 400) return;
     if (event.target.closest("button, a, input, select, textarea, label")) return;
@@ -663,6 +668,7 @@ const publishAdminChanges = async () => {
     publishedConfig = normalizeStoreConfig(payload.config || config);
     draftConfig = cloneConfig(publishedConfig);
     applyStoreConfig(publishedConfig);
+    updateStoreView("ready",publishedConfig);
     setAdminStatus("Cambios publicados en la base de datos.", "valid");
   } catch (error) {
     setAdminStatus(error.message || "Backend no disponible.", "invalid");
@@ -844,5 +850,7 @@ if ("IntersectionObserver" in window) {
 }
 
 initShinobi(openCheckout);
+initStoreView(loadPublicConfig);
 applyStoreConfig(publishedConfig);
+updateStoreView("loading");
 loadPublicConfig();
