@@ -1,6 +1,8 @@
 import { normalizeKuro } from "../../kuro-data.js";
 import { normalizeShinobi } from "../../shinobi-data.js";
 
+import { legacyDefaults, legacyPriceCents } from "../../modules/catalog/legacy.js";
+
 export const defaultConfig = {
   catalogVersion: "spider-man-2026",
   releaseTitle: "Black Swords × Spider-Man",
@@ -10,17 +12,8 @@ export const defaultConfig = {
   deliveryNote: "Envío por cotizar",
   discountsEnabled: true,
   legacyDiscountsEnabled: true,
-  products: [
-    { id: "spider-og", name: "Spider OG", collection: "Spider-Man", price: 129, stock: null },
-    { id: "venom-og", name: "Venom OG", collection: "Venom", price: 129, stock: null },
-    { id: "venom-spider-man", name: "Venom Spider-Man", collection: "Venom", price: 129, stock: null },
-    { id: "black-suit", name: "Black Suit", collection: "Spider-Man", price: 129, stock: null },
-  ],
-  legacyProducts: [
-    { id: "trunkz", name: "Trunkz Pump Cover", collection: "DBZ", price: 129, stock: null },
-    { id: "gohan", name: "Gohan Pump Cover", collection: "DBZ", price: 129, stock: null },
-    { id: "broly", name: "Super Broly Pump Cover", collection: "DBZ", price: 129, stock: null },
-  ],
+  products: legacyDefaults("spider-man"),
+  legacyProducts: legacyDefaults("dragon-ball-z"),
   // Shared discount codes are available for both the Spider-Man and DBZ drops.
   discounts: [
     { code: "Calitos", rate: 12, active: true },
@@ -56,7 +49,7 @@ export const normalizeConfig = (candidate = {}) => {
       ...fallback,
       name: String(source.name || fallback.name).trim() || fallback.name,
       collection: fallback.collection,
-      price: 129,
+      price: legacyPriceCents/100,
       discountsEnabled,
       stock: stock === null || !Number.isFinite(stock) ? null : Math.max(0, Math.floor(stock)),
     };
@@ -74,7 +67,7 @@ export const normalizeConfig = (candidate = {}) => {
       ...fallback,
       name: String(source.name || fallback.name).trim() || fallback.name,
       collection: fallback.collection,
-      price: 129,
+      price: legacyPriceCents/100,
       discountsEnabled: legacyDiscountsEnabled,
       stock: stock === null || !Number.isFinite(stock) ? null : Math.max(0, Math.floor(stock)),
     };

@@ -3,6 +3,8 @@ import { normalizeShinobi } from "./shinobi-data.js";
 import { initShinobi, renderShinobi, renderShinobiAdmin, readShinobiAdmin, cartId, checkoutProduct, verifyOrder } from "./shinobi.js";
 import { renderKuro, renderKuroAdmin, readKuroAdmin } from "./kuro.js";
 
+import { legacyDefaults, legacyDesigns, legacyPriceCents } from "./modules/catalog/legacy.js";
+
 const checkoutModal = document.querySelector("[data-checkout-modal]");
 const checkoutForm = document.querySelector("[data-checkout-form]");
 const checkoutProductIdInput = document.querySelector("[data-checkout-product-id]");
@@ -34,38 +36,11 @@ const adminLogout = document.querySelector("[data-admin-logout]");
 const adminAddDiscount = document.querySelector("[data-admin-add-discount]");
 
 const gallerySources = {
+  ...Object.fromEntries(legacyDesigns.map(({id,images}) => [id,images])),
   ...Object.fromEntries(variants.map(v => [v.id, [
     { src: photo(v,"front"), view: "frente" },
     { src: photo(v,"back"), view: "espalda" },
   ]])),
-  "spider-og": [
-    { src: "./assets/spider-og-front.webp", view: "frente" },
-    { src: "./assets/spider-og-back.webp", view: "espalda" },
-  ],
-  "venom-og": [
-    { src: "./assets/venom-og-front.webp", view: "frente" },
-    { src: "./assets/venom-og-back.webp", view: "espalda" },
-  ],
-  "venom-spider-man": [
-    { src: "./assets/venom-spider-man-front.webp", view: "frente" },
-    { src: "./assets/venom-spider-man-back.webp", view: "espalda" },
-  ],
-  "black-suit": [
-    { src: "./assets/black-suit-front.webp", view: "frente" },
-    { src: "./assets/black-suit-back.webp", view: "espalda" },
-  ],
-  trunkz: [
-    { src: "./assets/future-trunkz-front.jpeg", view: "frente" },
-    { src: "./assets/future-trunkz-back.jpeg", view: "espalda" },
-  ],
-  gohan: [
-    { src: "./assets/future-gohan-front.jpeg", view: "frente" },
-    { src: "./assets/future-gohan-back.jpeg", view: "espalda" },
-  ],
-  broly: [
-    { src: "./assets/super-broly-front.jpeg", view: "frente" },
-    { src: "./assets/super-broly-back.jpeg", view: "espalda" },
-  ],
 };
 
 const defaultStoreConfig = {
@@ -77,17 +52,8 @@ const defaultStoreConfig = {
   deliveryNote: "Envío por cotizar",
   discountsEnabled: true,
   legacyDiscountsEnabled: true,
-  products: [
-    { id: "spider-og", name: "Spider OG", collection: "Spider-Man", price: 129, stock: null },
-    { id: "venom-og", name: "Venom OG", collection: "Venom", price: 129, stock: null },
-    { id: "venom-spider-man", name: "Venom Spider-Man", collection: "Venom", price: 129, stock: null },
-    { id: "black-suit", name: "Black Suit", collection: "Spider-Man", price: 129, stock: null },
-  ],
-  legacyProducts: [
-    { id: "trunkz", name: "Trunkz Pump Cover", collection: "DBZ", price: 129, stock: null },
-    { id: "gohan", name: "Gohan Pump Cover", collection: "DBZ", price: 129, stock: null },
-    { id: "broly", name: "Super Broly Pump Cover", collection: "DBZ", price: 129, stock: null },
-  ],
+  products: legacyDefaults("spider-man"),
+  legacyProducts: legacyDefaults("dragon-ball-z"),
   discounts: [
     { code: "Calitos", rate: 12, active: true },
     { code: "pollitoaaron", rate: 10, active: true },
@@ -120,7 +86,7 @@ const normalizeStoreConfig = (candidate = {}) => {
     return {
       ...fallback,
       name: String(source.name || fallback.name).trim() || fallback.name,
-      price: 129,
+      price: legacyPriceCents/100,
       discountsEnabled,
       stock: stock === null || !Number.isFinite(stock) ? null : Math.max(0, Math.floor(stock)),
     };
@@ -137,7 +103,7 @@ const normalizeStoreConfig = (candidate = {}) => {
     return {
       ...fallback,
       name: String(source.name || fallback.name).trim() || fallback.name,
-      price: 129,
+      price: legacyPriceCents/100,
       discountsEnabled: legacyDiscountsEnabled,
       stock: stock === null || !Number.isFinite(stock) ? null : Math.max(0, Math.floor(stock)),
     };
@@ -634,7 +600,7 @@ const readAdminForm = () => {
   const readProduct = (row) => ({
     id: row.dataset.productId,
     name: row.querySelector("[data-admin-product-name]")?.value || "",
-    price: 129,
+    price: legacyPriceCents/100,
     stock: row.querySelector("[data-admin-product-stock]")?.value || null,
   });
   const products = productRows.filter((row) => row.dataset.catalog !== "dbz").map(readProduct);

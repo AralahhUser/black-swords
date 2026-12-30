@@ -3,6 +3,8 @@ import {
   cartLines, setQuantity, normalizeShinobi, quote, orderText
 } from "./shinobi-data.js";
 
+import { fabricSelection } from "./modules/routes.js";
+
 const one = selector => document.querySelector(selector);
 const all = selector => [...document.querySelectorAll(selector)];
 const cartDialog = one("[data-cart]");
@@ -240,7 +242,7 @@ export function initShinobi(openCheckout) {
     if (e.key === key || e.key === null) { readCart(); refresh(); }
   });
   window.addEventListener("pageshow", e => { if (e.persisted) { readCart(); refresh(); } });
-  const selected = new URLSearchParams(location.search).get("fabric");
+  const selected = fabricSelection(new URLSearchParams(location.search).get("fabric"));
   fabric = fabrics.find(v=>v.id===selected) || fabrics[0];
   const gallery = one(".sl-product .sl-visual");
   if (gallery && "IntersectionObserver" in window) {

@@ -1,18 +1,3 @@
-:root {
-  --warm: #f7f6f2;
-  --paper: #fffefa;
-  --mist: #e7e6e1;
-  --coal: #171717;
-  --muted: #666762;
-  --red: #a91f2f;
-  --red-dark: #741522;
-  --blue: #17516d;
-  --line: #d2d1ca;
-  --display: "Teko", "Arial Narrow", Impact, sans-serif;
-  --body: Arial, Helvetica, sans-serif;
-  --gutter: clamp(20px, 4vw, 64px);
-}
-
 * {
   box-sizing: border-box;
 }

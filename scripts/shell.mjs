@@ -1,0 +1,19 @@
+import { readFile } from "node:fs/promises";
+import { homeAnchors, homeLink } from "../modules/routes.js";
+
+const [header, footer] = await Promise.all(["header","footer"].map(part=>
+  readFile(new URL(`../templates/${part}.html`,import.meta.url),"utf8")));
+
+export function sharedShell(part, { path = "/", buy = "#catalogo", bag = "" } = {}) {
+  let html = part === "header" ? header : footer;
+  html = html.replace('class="cart-link" href="#collections"',`class="cart-link" href="${buy}"`)
+    .replace('href="#collections">Ir a las prendas',`href="${path === "/" ? "#collections" : "#top"}">Ir a las prendas`)
+    .replace("<!-- shinobi:bag -->",bag);
+  if (path !== "/") {
+    for (const id of homeAnchors.filter(id=>!["top","catalogo"].includes(id))) {
+      html = html.replaceAll(`href="#${id}"`,`href="${homeLink(path,id)}"`);
+    }
+    html = html.replace('href="#top" aria-label','href="/" aria-label');
+  }
+  return html.replaceAll('src="./assets/','src="/assets/').trimEnd();
+}

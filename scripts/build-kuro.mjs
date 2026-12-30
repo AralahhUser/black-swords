@@ -4,7 +4,9 @@ import { icon } from "./kuro-icons.mjs";
 import * as sl from "./shinobi.mjs";
 import { chapter, flames, productPath, photoPath } from "../shinobi-data.js";
 
-const origin = "https://www.blackswords.lat";
+import { canonical, routes, origin, outputPath } from "../modules/routes.js";
+import { sharedShell } from "./shell.mjs";
+import { legacyCards } from "./legacy-grid.mjs";
 const route = "/collections/" + dynasty.slug;
 const zoom = `<button type="button" class="kd-zoom" aria-label="Ampliar foto" title="Ampliar foto" aria-haspopup="dialog">${icon("ZoomIn")}</button>`;
 const detail = `<dialog class="kd-detail" aria-label="Detalle de la prenda">
@@ -12,7 +14,10 @@ const detail = `<dialog class="kd-detail" aria-label="Detalle de la prenda">
       <div tabindex="0" role="region" aria-label="Foto ampliada"></div>
     </dialog>`;
 const template = (await readFile("index.html", "utf8"))
-  .replace("<!-- shinobi:bag -->", sl.bag)
+  .replace("<!-- shell:header -->", sharedShell("header",{bag:sl.bag}))
+  .replace("<!-- shell:footer -->", sharedShell("footer"))
+  .replace("<!-- catalog:spider-man -->", legacyCards("spider-man"))
+  .replace("<!-- catalog:dragon-ball-z -->", legacyCards("dragon-ball-z"))
   .replace("</main>", "</main>" + detail + sl.cart)
   .replaceAll('<div class="gallery-controls">', zoom + '<div class="gallery-controls">');
 const cover = variants.find(v => v.key === dynasty.cover);
@@ -143,28 +148,29 @@ function page(path, content, item, shinobi = false) {
   if (!(start > 0 && start < end && end < main && main < tail)) throw Error("Revisar plantilla de tienda");
   const metadata = `<title>${title}</title>
     <meta name="description" content="${description}">
-    <link rel="canonical" href="${origin + path}">
+    <link rel="canonical" href="${canonical(path)}">
     <meta property="og:title" content="${title}">
     <meta property="og:type" content="${item ? "product" : "website"}">
-    <meta property="og:url" content="${origin + path}">
+    <meta property="og:url" content="${canonical(path)}">
     <meta property="og:image" content="${social}">
     <meta property="og:description" content="${description}">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:image" content="${social}">
     <meta name="twitter:title" content="${title}">
     <meta name="twitter:description" content="${description}">`;
-  const shell = html => html.replaceAll('href="#drop"', 'href="/#drop"')
-    .replaceAll('href="#collections"', 'href="/#collections"').replaceAll('href="#dbz-drop"', 'href="/#dbz-drop"')
-    .replace('href="#top" aria-label', 'href="/" aria-label')
-    .replace('href="styles.css"', 'href="/styles.css"').replace('src="./assets/', 'src="/assets/');
-  const header = shell(template.slice(end, main)).replace('class="cart-link" href="/#collections"', 'class="cart-link" href="' + (item ? "#compra" : "#catalogo") + '"')
-    .replace('class="skip-link" href="/#collections"', 'class="skip-link" href="#top"');
-  return template.slice(0,start) + metadata + header + '<main id="top">' + content + shell(template.slice(tail)).replace(/<fieldset class="checkout-field" data-checkout-sizes>[^]*?<\/fieldset>/, "");
+  const pageHead = template.slice(end, template.indexOf("<body>")).replace('href="styles.css"','href="/styles.css"');
+  const theme = routes.find(route=>route.path === path)?.theme;
+  const scope = theme ? ' data-theme="' + theme + '"' : "";
+  return template.slice(0,start) + metadata + pageHead + '<body>' +
+    sharedShell("header",{path,buy:item?"#compra":"#catalogo",bag:sl.bag}) +
+    '<main id="top"' + scope + '>' + content +
+    template.slice(tail).replace(sharedShell("footer"),sharedShell("footer",{path}))
+      .replace(/<fieldset class="checkout-field" data-checkout-sizes>[^]*?<\/fieldset>/, "");
 }
 
 await mkdir("dist" + route, {recursive:true});
 await mkdir("dist/products", {recursive:true});
-for (const file of ["assets","styles.css","script.js","kuro.css","kuro-data.js","kuro.js","shinobi-data.js","shinobi.js","shinobi.css"])
+for (const file of ["assets","modules","styles.css","script.js","kuro.css","kuro-data.js","kuro.js","shinobi-data.js","shinobi.js","shinobi.css"])
   await cp(file, "dist/" + file, {recursive:true});
 for (const item of variants) {
   for (const side of ["front","back"]) for (const w of [512,1024]) await access("dist" + photo(item,side,w));
@@ -173,12 +179,12 @@ for (const item of variants) {
 await writeFile("dist/index.html", template.replace("<!-- kuro:launch -->",sl.hero(true) + sl.grid() + sl.quickShop)
   .replace('class="cart-link" href="#collections"', 'class="cart-link" href="#catalogo"'));
 await writeFile("dist" + route + ".html", page(route,collection()));
-await writeFile("dist" + chapter + ".html", page(chapter,sl.collection() + sl.quickShop,null,true));
+await writeFile("dist/" + outputPath(chapter), page(chapter,sl.collection() + sl.quickShop,null,true));
 for (const flame of flames) {
   for (const side of ["front","back"]) for (const small of [false,true]) await access("dist" + photoPath(flame,side,small));
   const path = productPath(flame);
   await writeFile("dist" + path + ".html", page(path,sl.product(flame),flame,true));
 }
-const paths = ["/",route,...variants.map(v => v.path),chapter,...flames.map(productPath)];
+const paths = routes.map(route=>route.path);
 await writeFile("dist/sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map(p=>`<url><loc>${origin+p}</loc></url>`).join("")}</urlset>`);
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map(p=>`<url><loc>${canonical(p)}</loc></url>`).join("")}</urlset>`);
