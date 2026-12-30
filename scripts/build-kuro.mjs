@@ -1,6 +1,8 @@
 import { cp, mkdir, readFile, writeFile, access } from "node:fs/promises";
 import { dynasty, variants, photo } from "../kuro-data.js";
 import { icon } from "./kuro-icons.mjs";
+import * as sl from "./shinobi.mjs";
+import { chapter, flames, productPath, photoPath } from "../shinobi-data.js";
 
 const origin = "https://www.blackswords.lat";
 const route = "/collections/" + dynasty.slug;
@@ -10,7 +12,8 @@ const detail = `<dialog class="kd-detail" aria-label="Detalle de la prenda">
       <div tabindex="0" role="region" aria-label="Foto ampliada"></div>
     </dialog>`;
 const template = (await readFile("index.html", "utf8"))
-  .replace("</main>", "</main>" + detail)
+  .replace("<!-- shinobi:bag -->", sl.bag)
+  .replace("</main>", "</main>" + detail + sl.cart)
   .replaceAll('<div class="gallery-controls">', zoom + '<div class="gallery-controls">');
 const cover = variants.find(v => v.key === dynasty.cover);
 const editorialCover = variants.find(v => v.key === dynasty.editorial[0]) || cover;
@@ -53,7 +56,7 @@ const archive = `<nav class="kd kd-archive" aria-label="Otras colecciones">
 </nav>`;
 
 function collection() {
-  return hero(false) + `<div class="kd">
+  return sl.feature + hero(false) + `<div class="kd">
     <section class="kd-story kd-in">
       <h2>The black<br>empire rises.</h2>
       <div class="kd-copy">KURO DYNASTY nace de la unión entre la tradición y la oscuridad. Una colección que reinterpreta la cultura asiática mediante siluetas contemporáneas, gráficos precisos y una estética minimalista. Cada diseño representa disciplina, identidad y carácter.
@@ -126,12 +129,13 @@ function product(item) {
   </article>` + archive;
 }
 
-function page(path, content, item) {
-  const title = item ? item.name + " / " + item.color + " | Kuro Dynasty | Black Swords"
-    : "KURO DYNASTY | Black Swords — Asian Inspired Streetwear";
-  const description = item ? item.type + ". " + item.description :
+function page(path, content, item, shinobi = false) {
+  const title = shinobi ? (item ? item.name + " | " : "") + "Shinobi Legacy | Kuro Dynasty | Black Swords"
+    : item ? item.name + " / " + item.color + " | Kuro Dynasty | Black Swords" : "KURO DYNASTY | Black Swords — Asian Inspired Streetwear";
+  const description = shinobi ? (item?.description ?? "Descubre Shinobi Legacy de Black Swords. Cuatro diseños tribales, dos versiones textiles y una misma identidad. Tanks de talla única.")
+    : item ? item.type + ". " + item.description :
     "Descubre KURO DYNASTY, la colección de Black Swords inspirada en la cultura asiática, el minimalismo japonés y la estética dark streetwear.";
-  const social = origin + photo(item || editorialCover,"front");
+  const social = origin + (shinobi ? photoPath(item || flames[0]) : photo(item || editorialCover,"front"));
   const start = template.indexOf("<title>");
   const end = template.indexOf('<link rel="preconnect"');
   const main = template.indexOf('<main id="top">');
@@ -141,7 +145,7 @@ function page(path, content, item) {
     <meta name="description" content="${description}">
     <link rel="canonical" href="${origin + path}">
     <meta property="og:title" content="${title}">
-    <meta property="og:type" content="website">
+    <meta property="og:type" content="${item ? "product" : "website"}">
     <meta property="og:url" content="${origin + path}">
     <meta property="og:image" content="${social}">
     <meta property="og:description" content="${description}">
@@ -158,16 +162,23 @@ function page(path, content, item) {
   return template.slice(0,start) + metadata + header + '<main id="top">' + content + shell(template.slice(tail)).replace(/<fieldset class="checkout-field" data-checkout-sizes>[^]*?<\/fieldset>/, "");
 }
 
-await mkdir("dist/collections", {recursive:true});
+await mkdir("dist" + route, {recursive:true});
 await mkdir("dist/products", {recursive:true});
-for (const file of ["assets","styles.css","script.js","kuro.css","kuro-data.js","kuro.js"])
+for (const file of ["assets","styles.css","script.js","kuro.css","kuro-data.js","kuro.js","shinobi-data.js","shinobi.js","shinobi.css"])
   await cp(file, "dist/" + file, {recursive:true});
 for (const item of variants) {
   for (const side of ["front","back"]) for (const w of [512,1024]) await access("dist" + photo(item,side,w));
   await writeFile("dist" + item.path + ".html", page(item.path, product(item), item));
 }
-await writeFile("dist/index.html", template.replace("<!-- kuro:launch -->",hero(true)));
+await writeFile("dist/index.html", template.replace("<!-- kuro:launch -->",sl.hero(true) + sl.grid() + sl.quickShop)
+  .replace('class="cart-link" href="#collections"', 'class="cart-link" href="#catalogo"'));
 await writeFile("dist" + route + ".html", page(route,collection()));
-const paths = ["/",route,...variants.map(v => v.path)];
+await writeFile("dist" + chapter + ".html", page(chapter,sl.collection() + sl.quickShop,null,true));
+for (const flame of flames) {
+  for (const side of ["front","back"]) for (const small of [false,true]) await access("dist" + photoPath(flame,side,small));
+  const path = productPath(flame);
+  await writeFile("dist" + path + ".html", page(path,sl.product(flame),flame,true));
+}
+const paths = ["/",route,...variants.map(v => v.path),chapter,...flames.map(productPath)];
 await writeFile("dist/sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map(p=>`<url><loc>${origin+p}</loc></url>`).join("")}</urlset>`);

@@ -3,13 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Black Swords | Kuro Dynasty</title>
-    <meta name="description" content="Descubre Kuro Dynasty, la nueva colección de Black Swords. Explora los drops de Spider-Man y Dragon Ball Z." />
+    <title>Black Swords | Shinobi Legacy</title>
+    <meta name="description" content="Descubre Shinobi Legacy, el nuevo capítulo de Kuro Dynasty. Cuatro diseños tribales en tela delgada y gruesa. Explora todos los drops de Black Swords." />
     <link rel="canonical" href="https://www.blackswords.lat/" />
-    <meta property="og:title" content="Black Swords | Kuro Dynasty" />
-    <meta property="og:description" content="Shura Blood, Bone Inferno, Kuro Flame y Sakura. Descubre Kuro Dynasty de Black Swords." />
+    <meta property="og:title" content="Black Swords | Shinobi Legacy" />
+    <meta property="og:description" content="Cuatro diseños tribales y dos versiones textiles. Descubre el nuevo capítulo de Kuro Dynasty." />
     <meta property="og:url" content="https://www.blackswords.lat/" />
-    <meta property="og:image" content="https://www.blackswords.lat/assets/kuro/rojo-front-1024.webp" />
+    <meta property="og:image" content="https://www.blackswords.lat/assets/kuro/shinobi/curse-flame-front.webp" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -20,16 +20,19 @@
     />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="/kuro.css" />
+    <link rel="stylesheet" href="/shinobi.css" />
   </head>
   <body>
     <a class="skip-link" href="#collections">Ir a las prendas</a>
     <div class="site-shell">
+      <a class="sl-announce" href="/collections/kuro-dynasty/shinobi-legacy">New drop &mdash; Shinobi Legacy <span>Four flames. Two fabrics. One dynasty.</span></a>
       <header class="site-header">
         <nav class="main-nav" aria-label="Navegación principal">
           <details class="shop-menu">
             <summary>Shop</summary>
             <div class="shop-links">
-              <a href="/collections/kuro-dynasty#catalogo">Kuro Dynasty <small>New</small></a>
+              <a href="/collections/kuro-dynasty/shinobi-legacy">Shinobi Legacy <small>New</small></a>
+              <a href="/collections/kuro-dynasty#catalogo">Kuro Dynasty</a>
               <a href="#drop">Spider-Man</a>
               <a href="#dbz-drop">Dragon Ball Z</a>
             </div>
@@ -45,6 +48,7 @@
         <div class="kd-nav">
           <a href="/collections/kuro-dynasty">Kuro Dynasty</a>
           <a class="cart-link" href="#collections" lang="es" aria-label="Ver prendas y comprar">Comprar</a>
+          <!-- shinobi:bag -->
         </div>
       </header>
 
@@ -52,7 +56,7 @@
         <!-- kuro:launch -->
         <nav id="collections" class="collection-index" aria-label="Colecciones de Black Swords">
           <a href="/collections/kuro-dynasty#catalogo" data-collection-link="kuro">
-            <span class="index-name">Kuro Dynasty<small>New drop / 4 prints</small></span>
+            <span class="index-name">Kuro Dynasty<small>Original series / 4 prints</small></span>
             <span class="index-arrow" aria-hidden="true">&#8599;</span>
           </a>
           <a href="#drop" data-collection-link="drop">
@@ -318,6 +322,7 @@
               <small class="checkout-help" data-checkout-delivery-note>Envío por cotizar.</small>
             </label>
             <button class="checkout-submit" type="submit">Finalizar compra</button>
+            <p class="checkout-note" data-sl-error role="alert" hidden></p>
             <p class="checkout-note">Solicita el código QR de Yape por WhatsApp al +51 947 178 845.</p>
           </form>
         </div>
@@ -385,6 +390,12 @@
                 <p class="admin-help">Deja el stock vacío para ilimitado. Usa 0 para marcar una opción como agotada.</p>
               </section>
 
+              <section class="admin-section" aria-labelledby="sl-admin-title">
+                <h3 id="sl-admin-title">Kuro Dynasty / Shinobi Legacy</h3>
+                <p class="admin-help">Stock por tela. Vacío: pendiente. Cero: agotado. Talla única.</p>
+                <div data-sl-admin></div>
+                <label class="admin-toggle"><input type="checkbox" data-sl-discounts /><span>Aplicar códigos a Shinobi Legacy</span></label>
+              </section>
               <section class="admin-section" aria-labelledby="kd-admin-title">
                 <h3 id="kd-admin-title">Kuro Dynasty</h3>
                 <p class="admin-help">Precio fijo S/ 89.90 por prenda. Configura el stock por estampado. Déjalo vacío para mantener la venta pendiente o usa 0 para indicar agotado.</p>

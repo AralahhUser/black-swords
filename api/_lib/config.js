@@ -1,4 +1,5 @@
 import { normalizeKuro } from "../../kuro-data.js";
+import { normalizeShinobi } from "../../shinobi-data.js";
 
 export const defaultConfig = {
   catalogVersion: "spider-man-2026",
@@ -90,6 +91,7 @@ export const normalizeConfig = (candidate = {}) => {
   return {
     catalogVersion: defaultConfig.catalogVersion,
     kuro: normalizeKuro(candidate.kuro),
+    shinobi: normalizeShinobi(candidate.shinobi),
     releaseTitle: hasCurrentCatalog
       ? String(candidate.releaseTitle || defaultConfig.releaseTitle).trim() || defaultConfig.releaseTitle
       : defaultConfig.releaseTitle,
