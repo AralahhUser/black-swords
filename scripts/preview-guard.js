@@ -1,4 +1,4 @@
-// This script is injected by the local preview; no simulated order can leave it.
+// This script is injected by the preview builds; no simulated order can leave it.
 document.documentElement.dataset.preview = "true";
 document.addEventListener("submit", event => {
   if (event.target.matches("[data-order-form]")) return;
@@ -12,8 +12,11 @@ document.addEventListener("submit", event => {
 },true);
 document.addEventListener("click", event => {
   const link = event.target.closest("a[href]");
-  if (link && (new URL(link.href).origin !== location.origin || link.matches("[data-admin-open]"))) {
+  if (link && (new URL(link.href).origin !== location.origin || link.matches("[data-admin-open]")) ||
+    event.target.closest("[data-admin-launch]")) {
     event.preventDefault();
     event.stopImmediatePropagation();
+    const feedback = link?.closest("[data-buy-controls]")?.querySelector("[data-buy-notice]");
+    if (feedback) feedback.textContent = "Vista previa: consulta a WhatsApp bloqueada.";
   }
 },true);

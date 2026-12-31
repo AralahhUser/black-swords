@@ -1,4 +1,5 @@
-import { cp, mkdir, readFile, writeFile, access } from "node:fs/promises";
+import { cp, mkdir, readFile, writeFile, access, rm } from "node:fs/promises";
+import { hostedPreview } from "../modules/preview-mode.js";
 import { dynasty, variants, photo } from "../kuro-data.js";
 import { icon } from "./kuro-icons.mjs";
 import * as sl from "./shinobi.mjs";
@@ -18,7 +19,8 @@ const detail = `<dialog class="kd-detail" aria-label="Detalle de la prenda">
       <button type="button" aria-label="Cerrar ampliación" title="Cerrar ampliación" autofocus>${icon("X")}</button>
       <div tabindex="0" role="region" aria-label="Foto ampliada"></div>
     </dialog>`;
-const template = (await readFile("index.html", "utf8"))
+const source = await readFile("index.html", "utf8");
+const template = (hostedPreview ? source.replace("<head>","<head>\n    <script src=\"/preview-guard.js\"></script>") : source)
   .replace("<!-- shell:header -->", sharedShell("header",{bag:commerce.bag}))
   .replace("<!-- shell:footer -->", sharedShell("footer"))
   .replace("</main>", "</main>" + detail)
@@ -121,6 +123,9 @@ function product(item) {
   </article>` + store.related(item.id,dynasty.id) + archive;
 }
 
+const previewNotice = hostedPreview ? '<p class="sl-announce">Vista previa · Inventario simulado</p>' : "";
+const recordNoindex = path => hostedPreview || routes.some(route=>route.path===path && route.noindex);
+
 function page(path, content, item, shinobi = false, info = {}) {
   const title = info.title || (shinobi ? (item ? item.name + " | " : "") + "Shinobi Legacy | Kuro Dynasty | Black Swords"
     : item ? item.name + " / " + item.color + " | Kuro Dynasty | Black Swords" : "KURO DYNASTY | Black Swords — Asian Inspired Streetwear");
@@ -145,13 +150,14 @@ function page(path, content, item, shinobi = false, info = {}) {
     <meta name="twitter:image" content="${social}">
     <meta name="twitter:title" content="${title}">
     <meta name="twitter:description" content="${description}">`;
-  const pageHead = template.slice(end, template.indexOf('<body class="bs-store">')).replace('href="styles.css"','href="/styles.css"');
+  const pageHead = template.slice(end, template.indexOf('<body class="bs-store">'));
+  const robots = recordNoindex(path) ? '<meta name="robots" content="noindex,follow">' : "";
   const record = routes.find(route=>route.path === path);
   const theme = record?.theme;
   const scope = theme ? ' data-theme="' + theme + '"' : "";
-  return template.slice(0,start) + metadata + (record?.noindex ? '<meta name="robots" content="noindex,follow">' : '') + pageHead + '<body class="bs-store">' +
+  return template.slice(0,start) + metadata + robots + pageHead + '<body class="bs-store">' +
     sharedShell("header",{path,buy:info.buy || (item?"#compra":"#catalogo"),bag:commerce.bag}) +
-    '<main id="top" class="bs-view"' + scope + '>' + content +
+    previewNotice + '<main id="top" class="bs-view"' + scope + '>' + content +
     template.slice(tail).replace(sharedShell("footer"),sharedShell("footer",{path}));
 }
 
@@ -159,12 +165,16 @@ await mkdir("dist" + route, {recursive:true});
 await mkdir("dist/products", {recursive:true});
 for (const file of ["assets","modules","styles.css","script.js","kuro.css","kuro-data.js","kuro.js","shinobi-data.js","shinobi.js","shinobi.css"])
   await cp(file, "dist/" + file, {recursive:true});
+if (hostedPreview) await cp("scripts/preview-guard.js","dist/preview-guard.js");
+else await rm("dist/preview-guard.js",{force:true});
 await writeFile("dist/storefront.css", (await Promise.all(styles.map(path=>readFile(path,"utf8")))).join("\n"));
 for (const item of variants) {
   for (const side of ["front","back"]) for (const w of [512,1024]) await access("dist" + photo(item,side,w));
   await writeFile("dist" + item.path + ".html", page(item.path, product(item), item));
 }
 await writeFile("dist/index.html", template.replace("<!-- store:home -->",store.home() + sl.quickShop)
+  .replace('<main id="top" class="bs-view">',previewNotice + '<main id="top" class="bs-view">')
+  .replace("<title>",hostedPreview ? '<meta name="robots" content="noindex,nofollow">\\n    <title>' : "<title>")
   .replace('class="cart-link" href="#collections"', 'class="cart-link" href="/shop"'));
 await writeFile("dist" + route + ".html", page(route,collection()));
 await writeFile("dist/" + outputPath(chapter), page(chapter,sl.collection() + sl.quickShop,null,true));

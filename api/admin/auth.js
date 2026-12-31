@@ -1,8 +1,11 @@
+import { hostedPreview } from "../../modules/preview-mode.js";
+import { previewDisabled } from "../_lib/preview.js";
 import { createAdminUser, createSessionCookie, verifyPassword } from "../_lib/auth.js";
 import { ensureSchema, getAdminUser } from "../_lib/db.js";
 import { json, methodNotAllowed, readJson } from "../_lib/http.js";
 
 export default async function handler(req, res) {
+  if (hostedPreview) return previewDisabled(req,res);
   try {
     await ensureSchema();
     const admin = await getAdminUser();

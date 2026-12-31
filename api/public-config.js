@@ -1,8 +1,11 @@
+import { hostedPreview } from "../modules/preview-mode.js";
+import { previewConfig } from "./_lib/preview.js";
 import { getStoreConfig } from "./_lib/db.js";
 import { json, methodNotAllowed } from "./_lib/http.js";
 
 export default async function handler(req, res) {
   if (req.method !== "GET") return methodNotAllowed(res, ["GET"]);
+  if (hostedPreview) return json(res,200,previewConfig());
   try {
     const { published } = await getStoreConfig();
     return json(res, 200, published);
