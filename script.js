@@ -1,24 +1,14 @@
 import { variants, normalizeKuro, kuroCatalog, photo } from "./kuro-data.js";
 import { normalizeShinobi } from "./shinobi-data.js";
-import { initShinobi, renderShinobi, renderShinobiAdmin, readShinobiAdmin, cartId, checkoutProduct, verifyOrder } from "./shinobi.js";
+import { initShinobi, renderShinobi, renderShinobiAdmin, readShinobiAdmin } from "./shinobi.js";
 import { renderKuro, renderKuroAdmin, readKuroAdmin } from "./kuro.js";
 
 import { legacyDefaults, legacyDesigns, legacyPriceCents } from "./modules/catalog/legacy.js";
 
 import { initStoreView, updateStoreView } from "./modules/ui/storefront.js";
 
-const checkoutModal = document.querySelector("[data-checkout-modal]");
-const checkoutForm = document.querySelector("[data-checkout-form]");
-const checkoutProductIdInput = document.querySelector("[data-checkout-product-id]");
-const checkoutProductInput = document.querySelector("[data-checkout-product]");
-const checkoutPriceInput = document.querySelector("[data-checkout-price]");
-const discountField = document.querySelector("[data-discount-field]");
-const discountCodeInput = document.querySelector("[data-discount-code]");
-const discountStatus = document.querySelector("[data-discount-status]");
-const checkoutDelivery = document.querySelector("[data-checkout-delivery]");
-const checkoutAddress = document.querySelector("[data-checkout-address]");
-const checkoutDeliveryNote = checkoutForm.querySelector("[data-checkout-delivery-note]");
-const checkoutClose = document.querySelector("[data-checkout-close]");
+import { initCommerce, setCommerceConfig } from "./modules/commerce/ui.js";
+
 const adminModal = document.querySelector("[data-admin-modal]");
 const adminOpen = document.querySelector("[data-admin-open]");
 const adminClose = document.querySelector("[data-admin-close]");
@@ -141,12 +131,10 @@ const normalizeStoreConfig = (candidate = {}) => {
 
 let publishedConfig = normalizeStoreConfig(defaultStoreConfig);
 let draftConfig = cloneConfig(publishedConfig);
-let checkoutProductId = "";
-let checkoutTrigger = null;
 let adminSetupMode = false;
 
 let kuroProducts = kuroCatalog(publishedConfig.kuro);
-const getProductConfig = (id) => id === cartId ? checkoutProduct() : [...publishedConfig.products, ...publishedConfig.legacyProducts, ...kuroProducts]
+const getProductConfig = (id) => [...publishedConfig.products, ...publishedConfig.legacyProducts, ...kuroProducts]
   .find((product) => product.id === id) || null;
 
 const setAdminStatus = (message, state = "") => {
@@ -302,7 +290,6 @@ const applyStoreConfig = (config) => {
   document.querySelectorAll("[data-product-card]").forEach((card) => {
     updateProductCard(card, card.dataset.cardId);
   });
-  updateCheckoutPrice();
 };
 
 const loadPublicConfig = async () => {
@@ -313,186 +300,20 @@ const loadPublicConfig = async () => {
     draftConfig = cloneConfig(publishedConfig);
     applyStoreConfig(publishedConfig);
     updateStoreView("ready",publishedConfig);
+    setCommerceConfig("ready",publishedConfig);
   } catch (error) {
     updateStoreView("error");
+    setCommerceConfig("error");
     console.warn("Black Swords backend unavailable; using local Spider-Man defaults.", error);
   }
 };
 
-const updateCheckoutPrice = () => {
-  const product = getProductConfig(checkoutProductId);
-  if (checkoutProductId === cartId && !product) {
-    checkoutPriceInput.value = "Revisar stock";
-    discountStatus.textContent = "";
-    return { product:null, code:"", price:null };
-  }
-  const discountsAvailable = Boolean(product?.discountsEnabled);
-  const code = discountsAvailable ? String(discountCodeInput?.value || "").trim().toLowerCase() : "";
-  const discount = publishedConfig.discounts.find((item) => item.active && item.code.toLowerCase() === code);
-  const discountRate = discount ? Number(discount.rate) / 100 : 0;
-  const price = product?.id === cartId
-    ? Math.round(product.price * (100 - (discount?.rate || 0))) / 100
-    : product ? product.price * (1 - discountRate) : 129;
-  if (discountField) discountField.hidden = !discountsAvailable;
-  if (!discountsAvailable && discountCodeInput) discountCodeInput.value = "";
-  if (checkoutPriceInput) checkoutPriceInput.value = `S/ ${price.toFixed(2)}`;
-  if (discountStatus) {
-    discountStatus.textContent = code && !discount
-      ? "Código no válido"
-      : discount
-        ? `Descuento aplicado: ${discount.rate}% · S/ ${price.toFixed(2)}`
-        : "";
-    discountStatus.classList.toggle("is-valid", Boolean(discount));
-    discountStatus.classList.toggle("is-invalid", Boolean(code) && !discount);
-  }
-  return { product, code, discount, price };
-};
-
-const updateDeliveryFields = () => {
-  if (!checkoutDelivery || !checkoutAddress) return;
-  const isPickup = checkoutDelivery.value === "Recojo coordinado";
-  checkoutAddress.closest("label").hidden = isPickup;
-  checkoutAddress.required = !isPickup;
-  checkoutAddress.placeholder = checkoutDelivery.value === "Envío a provincias"
-    ? "Ciudad o provincia, dirección o referencia"
-    : "Distrito, dirección o punto de entrega";
-  if (isPickup) checkoutAddress.value = "";
-  if (checkoutDeliveryNote) {
-    checkoutDeliveryNote.textContent = checkoutDelivery.value
-      ? publishedConfig.deliveryNote + "."
-      : "Selecciona una modalidad de entrega.";
-  }
-};
-
-let checkoutVersion = 0;
-const orderError = checkoutForm.querySelector("[data-sl-error]");
-const submitOrder = checkoutForm.querySelector(".checkout-submit");
-const openCheckout = (productId, trigger) => {
-  const product = getProductConfig(productId);
-  if (!product || product.available === false || (product.stock !== null && product.stock <= 0)) return;
-  checkoutTrigger = trigger || null;
-  checkoutProductId = product.id;
-  checkoutForm?.reset();
-  checkoutVersion++;
-  orderError.hidden = true;
-  submitOrder.disabled = false;
-  checkoutForm.classList.toggle("sl-order", productId === cartId);
-  const sizes = checkoutForm.querySelector("[data-checkout-sizes]");
-  if (sizes) sizes.disabled = sizes.hidden = productId === cartId;
-  if (checkoutProductIdInput) checkoutProductIdInput.value = product.id;
-  if (checkoutProductInput) checkoutProductInput.value = product.name;
-  updateCheckoutPrice();
-  updateDeliveryFields();
-  checkoutModal?.classList.add("is-open");
-  checkoutModal?.setAttribute("aria-hidden", "false");
-  document.body.classList.add("checkout-active");
-  (checkoutModal?.querySelector("input[name='size']:enabled") || checkoutDelivery)?.focus({preventScroll:true});
-  checkoutModal.querySelector(".checkout-panel").scrollTop = 0;
-};
-
-const closeCheckout = () => {
-  checkoutVersion++;
-  if (!checkoutModal) return;
-  checkoutModal.classList.remove("is-open");
-  checkoutModal.setAttribute("aria-hidden", "true");
-  document.body.classList.remove("checkout-active");
-  checkoutTrigger?.focus();
-};
-
-document.querySelectorAll("[data-product-card]").forEach((card) => {
-  initGallery(card);
-  card.querySelector("[data-checkout-open]")?.addEventListener("click", () => {
-    openCheckout(card.dataset.productId, card.querySelector("[data-checkout-open]"));
-  });
-  if (card.hasAttribute("data-legacy-pdp")) return;
-  card.addEventListener("click", (event) => {
-    if (Date.now() - (card._galleryState?.swipedAt || 0) < 400) return;
-    if (event.target.closest("button, a, input, select, textarea, label")) return;
-    openCheckout(card.dataset.productId, card.querySelector("[data-checkout-open]"));
-  });
-});
-
+document.querySelectorAll("[data-product-card]").forEach(initGallery);
 const kuroDetail = document.querySelector(".kd-product");
 if (kuroDetail) {
   initGallery(kuroDetail);
   updateGallery(kuroDetail, kuroDetail.dataset.productId);
-  const buy = kuroDetail.querySelector("[data-kd-buy]");
-  buy.addEventListener("click", () => {
-    openCheckout(kuroDetail.dataset.productId, buy);
-  });
 }
-
-checkoutClose?.addEventListener("click", closeCheckout);
-checkoutDelivery?.addEventListener("change", updateDeliveryFields);
-discountCodeInput?.addEventListener("input", updateCheckoutPrice);
-checkoutModal?.addEventListener("click", (event) => {
-  if (event.target === checkoutModal) closeCheckout();
-});
-
-checkoutForm?.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  if (submitOrder.disabled) return;
-  const version = checkoutVersion;
-  const fail = message => {
-    orderError.textContent = message;
-    orderError.hidden = false;
-    orderError.scrollIntoView({block:"nearest"});
-  };
-  const formData = new FormData(checkoutForm);
-  const product = getProductConfig(checkoutProductId);
-  if (checkoutProductId === cartId && product?.name !== checkoutProductInput.value) {
-    fail("El carrito cambió. Cierra este formulario y revisa el carrito.");
-    return;
-  }
-  const size = String(formData.get("size") || "").trim();
-  const delivery = String(formData.get("delivery") || "").trim();
-  const rawAddress = String(formData.get("address") || "").replace(/\s+/g, " ").trim();
-  const address = delivery === "Recojo coordinado" ? "No aplica, recojo coordinado" : rawAddress;
-  const { code, discount, price } = updateCheckoutPrice();
-  if (!product || (!product.designId && !size) || !delivery || (!address && delivery !== "Recojo coordinado")) {
-    checkoutForm.reportValidity();
-    return;
-  }
-  if (product.available === false) return;
-  const dropName = product.designId ? product.collection : product.collection === "DBZ" ? "DBZ" : "Spider-Man";
-  let summary;
-  if (product.id === cartId) {
-    submitOrder.disabled = true;
-    orderError.hidden = true;
-    try {
-      summary = await verifyOrder(code,price);
-      if (version !== checkoutVersion) return;
-      if (product.name !== checkoutProduct()?.name || code !== updateCheckoutPrice().code ||
-          delivery !== checkoutDelivery.value || formData.get("address") !== checkoutAddress.value) {
-        fail("Los datos cambiaron. Revisa el pedido y vuelve a confirmar.");
-        return;
-      }
-    } catch (error) {
-      if (version === checkoutVersion) {
-        fail(error.message || "No se pudo verificar el stock.");
-        loadPublicConfig();
-      }
-      return;
-    } finally {
-      if (version === checkoutVersion) submitOrder.disabled = false;
-    }
-  }
-  const message = [
-    ...(summary ? [summary] : [
-      `Hola, Black Swords. Quiero pedir ${product.name} del drop ${dropName}.`,
-      ...(product.designId ? [] : [`Talla: ${size}`]),
-      `Precio de la prenda: S/ ${product.price.toFixed(2)}`,
-      `Código de descuento: ${discount ? code : "No aplicado"}`,
-      `Total${discount ? " con descuento" : ""}: S/ ${price.toFixed(2)}`,
-    ]),
-    `Entrega: ${delivery}`,
-    `Datos de entrega: ${address}`,
-    ...(delivery === "Recojo coordinado" ? [] : [`Costo de envío: ${publishedConfig.deliveryNote}`]),
-    "Quisiera coordinar el pago por Yape.",
-  ].join("\n");
-  const number = publishedConfig.whatsappNumber.replace(/\D/g, "");
-  window.location.href = `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
-});
 
 const createAdminField = ({ label, value = "", type = "text", placeholder = "", dataset = {}, readOnly = false }) => {
   const wrapper = document.createElement("label");
@@ -669,6 +490,7 @@ const publishAdminChanges = async () => {
     draftConfig = cloneConfig(publishedConfig);
     applyStoreConfig(publishedConfig);
     updateStoreView("ready",publishedConfig);
+    setCommerceConfig("ready",publishedConfig);
     setAdminStatus("Cambios publicados en la base de datos.", "valid");
   } catch (error) {
     setAdminStatus(error.message || "Backend no disponible.", "invalid");
@@ -728,10 +550,13 @@ const closeAdmin = () => {
   adminModal.classList.remove("is-open");
   adminModal.setAttribute("aria-hidden", "true");
   document.body.classList.remove("admin-active");
-  adminOpen?.focus();
+  (document.querySelector("[data-admin-launch]") || adminOpen || document.querySelector(".brand"))?.focus();
 };
 
 adminOpen?.addEventListener("click", openAdmin);
+document.querySelector("[data-admin-launch]")?.addEventListener("click",openAdmin);
+window.addEventListener("hashchange",()=>{ if (location.hash==="#admin") openAdmin(); });
+if (location.hash==="#admin") openAdmin();
 adminClose?.addEventListener("click", closeAdmin);
 adminModal?.addEventListener("click", (event) => {
   if (event.target === adminModal) closeAdmin();
@@ -795,11 +620,10 @@ adminDiscountList?.addEventListener("click", (event) => {
 
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
-    if (checkoutModal?.classList.contains("is-open")) closeCheckout();
     if (adminModal?.classList.contains("is-open")) closeAdmin();
   }
   if (event.key !== "Tab") return;
-  const modal = document.querySelector(".checkout-modal.is-open, .admin-modal.is-open");
+  const modal = document.querySelector(".admin-modal.is-open");
   if (!modal) return;
   const focusable = [...modal.querySelectorAll("button, a[href], input, select, textarea, [tabindex]")]
     .filter((element) => !element.disabled && element.tabIndex >= 0 && element.getClientRects().length);
@@ -849,8 +673,10 @@ if ("IntersectionObserver" in window) {
   });
 }
 
-initShinobi(openCheckout);
+initShinobi();
 initStoreView(loadPublicConfig);
+initCommerce(loadPublicConfig);
 applyStoreConfig(publishedConfig);
 updateStoreView("loading");
+setCommerceConfig("loading");
 loadPublicConfig();

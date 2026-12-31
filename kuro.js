@@ -82,10 +82,7 @@ export function renderKuro(products) {
     node.dataset.available = String(available);
     node.querySelector("[data-kd-price]").textContent = "S/ " + price.toFixed(2);
     node.querySelector("[data-kd-status]").textContent = !complete ? "Stock por confirmar" : available ? "Disponible" : "Agotado";
-    const buy = node.querySelector("[data-kd-buy]");
-    if (!buy) continue;
-    buy.disabled = !available;
-    buy.textContent = available ? "Comprar" : complete ? "Agotado" : "Compra no disponible";
+    if (!node.classList.contains("kd-product")) continue;
     document.querySelector("#kd-schema")?.remove();
     if (!complete) continue;
     const schema = document.createElement("script");

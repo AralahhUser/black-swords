@@ -6,6 +6,7 @@ import { chapter, flames, productPath, photoPath } from "../shinobi-data.js";
 
 import { canonical, routes, origin, outputPath } from "../modules/routes.js";
 import { sharedShell } from "./shell.mjs";
+import * as commerce from "./commerce.mjs";
 import * as store from "./storefront.mjs";
 import { collectionById } from "../modules/collections/registry.js";
 import { legacyDesigns } from "../modules/catalog/legacy.js";
@@ -16,9 +17,10 @@ const detail = `<dialog class="kd-detail" aria-label="Detalle de la prenda">
       <div tabindex="0" role="region" aria-label="Foto ampliada"></div>
     </dialog>`;
 const template = (await readFile("index.html", "utf8"))
-  .replace("<!-- shell:header -->", sharedShell("header",{bag:sl.bag}))
+  .replace("<!-- shell:header -->", sharedShell("header",{bag:commerce.bag}))
   .replace("<!-- shell:footer -->", sharedShell("footer"))
-  .replace("</main>", "</main>" + detail + sl.cart)
+  .replace("</main>", "</main>" + detail)
+  .replace("<!-- commerce:drawer -->",commerce.drawer + commerce.cartIcons)
   .replaceAll('<div class="gallery-controls">', zoom + '<div class="gallery-controls">');
 const cover = variants.find(v => v.key === dynasty.cover);
 const editorialCover = variants.find(v => v.key === dynasty.editorial[0]) || cover;
@@ -83,7 +85,7 @@ function collection() {
 
 function product(item) {
   return store.crumbs([["Collections","/collections"],["Kuro Dynasty",route],[item.name,null]]) +
-    `<article class="kd kd-product bs-pdp" data-kd-id="${item.id}" data-product-id="${item.id}">
+    `<article class="kd kd-product bs-pdp" data-kd-id="${item.id}" data-product-id="${item.id}" data-purchase-product="${item.id}">
     <div class="kd-gallery bs-pdp-visual" data-product-carousel aria-label="Vistas de la prenda">
       ${image(item,"front","(max-width: 760px) 100vw, 50vw", true, 'class="gallery-slide is-active" data-gallery-slide draggable="false"')}
       ${image(item,"back","(max-width: 760px) 100vw, 50vw", false, 'class="gallery-slide" data-gallery-slide draggable="false" aria-hidden="true"')}
@@ -110,7 +112,7 @@ function product(item) {
       <nav class="kd-swatches" aria-label="Color del estampado">
       ${variants.filter(v => v.designId === item.designId).map(v => `<a href="${v.path}" style="--swatch:${v.swatch}" title="${v.color}" aria-label="${v.color}" ${item === v ? 'aria-current="page"' : ''}></a>`).join("")}
       </nav>
-      <button class="kd-primary bs-button" data-kd-buy disabled>Compra no disponible</button>
+      ${commerce.buyControls()}
       <p class="kd-copy">${item.description}</p>
       <p class="kd-delivery">Pago por Yape &middot; <span data-checkout-delivery-note>Envío por cotizar.</span></p>
     </div>
@@ -142,13 +144,13 @@ function page(path, content, item, shinobi = false, info = {}) {
     <meta name="twitter:title" content="${title}">
     <meta name="twitter:description" content="${description}">`;
   const pageHead = template.slice(end, template.indexOf('<body class="bs-store">')).replace('href="styles.css"','href="/styles.css"');
-  const theme = routes.find(route=>route.path === path)?.theme;
+  const record = routes.find(route=>route.path === path);
+  const theme = record?.theme;
   const scope = theme ? ' data-theme="' + theme + '"' : "";
-  return template.slice(0,start) + metadata + pageHead + '<body class="bs-store">' +
-    sharedShell("header",{path,buy:info.buy || (item?"#compra":"#catalogo"),bag:sl.bag}) +
+  return template.slice(0,start) + metadata + (record?.noindex ? '<meta name="robots" content="noindex,follow">' : '') + pageHead + '<body class="bs-store">' +
+    sharedShell("header",{path,buy:info.buy || (item?"#compra":"#catalogo"),bag:commerce.bag}) +
     '<main id="top" class="bs-view"' + scope + '>' + content +
-    template.slice(tail).replace(sharedShell("footer"),sharedShell("footer",{path}))
-      .replace(/<fieldset class="checkout-field" data-checkout-sizes>[^]*?<\/fieldset>/, field => info.legacy ? field : "");
+    template.slice(tail).replace(sharedShell("footer"),sharedShell("footer",{path}));
 }
 
 await mkdir("dist" + route, {recursive:true});
@@ -184,6 +186,11 @@ for (const {id,name,images,collectionId} of legacyDesigns) {
   await writeFile("dist/" + outputPath(path),page(path,store.legacyPdp(id,zoom),null,false,
     {title:name+" | Black Swords",description:name+" / "+collection.name,image:images[0].src,legacy:true,buy:"#compra"}));
 }
-const paths = routes.map(route=>route.path);
+for (const [path,title,body] of [
+  ["/cart","Carrito",commerce.cartPage()],
+  ["/checkout","Finalizar compra",commerce.checkoutPage()],
+  ["/admin","Administración",'<section class="bs-layout"><h1>Administración</h1><p>Acceso autorizado.</p><button class="bs-button" type="button" data-admin-launch>Ingresar</button></section>'],
+]) await writeFile("dist/" + outputPath(path),page(path,body,null,false,{title:title+" | Black Swords",description:title,buy:"/shop"}));
+const paths = routes.filter(route=>!route.noindex).map(route=>route.path);
 await writeFile("dist/sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map(p=>`<url><loc>${canonical(p)}</loc></url>`).join("")}</urlset>`);

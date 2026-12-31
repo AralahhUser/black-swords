@@ -1,6 +1,8 @@
 import { catalogSnapshot } from "../modules/catalog/index.js";
 import { collectionById, collections } from "../modules/collections/registry.js";
 import { productCard } from "../modules/ui/product-card.js";
+import { buyControls } from "./commerce.mjs";
+import { legacySizes, legacyPriceCents } from "../modules/catalog/legacy.js";
 import { icon } from "./kuro-icons.mjs";
 
 const products = catalogSnapshot().products;
@@ -97,7 +99,7 @@ export function legacyPdp(id,zoom) {
   const collection = collectionById(p.collectionId);
   return `<div class="bs-pdp-wrap">
     ${crumbs([["Collections","/collections"],[collection.name,collection.path],[p.name,null]])}
-    <article class="bs-pdp product-card" data-product-card data-card-id="${id}" data-product-id="${id}" data-legacy-pdp
+    <article class="bs-pdp product-card" data-product-card data-card-id="${id}" data-product-id="${id}" data-legacy-pdp data-purchase-product="${id}"
       ${p.collectionId==="dragon-ball-z"?'data-catalog="dbz"':""}>
       <div class="bs-pdp-visual">
         <div class="product-media" data-product-carousel aria-label="Vistas de ${p.name}">
@@ -114,10 +116,9 @@ export function legacyPdp(id,zoom) {
       <div class="bs-pdp-info" id="compra">
         <p class="bs-pdp-family">${collection.name}</p>
         <h1 data-product-name>${p.name}</h1>
-        <p class="bs-pdp-price" data-product-price>S/ 129.00</p>
+        <p class="bs-pdp-price" data-product-price>S/ ${(legacyPriceCents/100).toFixed(2)}</p>
         <p data-product-stock role="status">Consultando stock…</p>
-        <p>Tallas F y +Z en el formulario de compra.</p>
-        <button class="bs-button" type="button" data-checkout-open disabled>Comprar</button>
+        ${buyControls(legacySizes)}
         <details><summary>Medidas</summary><p>Consulta las medidas en el <a data-instagram-link href="https://www.instagram.com/blackswords_official/">Instagram oficial</a>.</p></details>
         <details><summary>Entrega y pago</summary><p>Coordinación por WhatsApp. Pago por Yape. <span data-checkout-delivery-note>Envío por cotizar.</span></p></details>
       </div>

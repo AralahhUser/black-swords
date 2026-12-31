@@ -1,55 +1,35 @@
-import {
-  chapter, flames, fabrics, items, productPath, photoPath, imageAlt, skuFor, money,
-  cartLines, setQuantity, normalizeShinobi, quote, orderText
-} from "./shinobi-data.js";
+import { flames, fabrics, productPath, photoPath, imageAlt, skuFor, money, normalizeShinobi } from "./shinobi-data.js";
+import { addToCart, stockFor } from "./modules/commerce/ui.js";
 
 import { fabricSelection } from "./modules/routes.js";
 
 const one = selector => document.querySelector(selector);
 const all = selector => [...document.querySelectorAll(selector)];
-const cartDialog = one("[data-cart]");
 const quick = one("[data-quick-shop]");
-const bag = one("[data-open-cart]");
-const key = "black-swords:shinobi:1";
-let config = { shinobi: normalizeShinobi() };
-let cart = {};
 let fabric = fabrics[0];
-
-function readCart() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(key));
-    cart = Object.fromEntries(items.filter(({sku}) =>
-      Number.isSafeInteger(saved?.[sku]) && saved[sku] > 0).map(({sku}) => [sku,saved[sku]]));
-  } catch { /* Keep the in-memory cart if browser storage is unavailable. */ }
-}
-function saveCart() {
-  try { localStorage.setItem(key, JSON.stringify(cart)); } catch { /* Session only. */ }
-  refresh();
-}
 
 function infoFor(panel) {
   const flame = flames.find(f => f.id === panel.dataset.flame);
   const sku = skuFor(flame,fabric);
   const quantity = Number(panel.querySelector("output").value);
-  const stock = config.shinobi.stock[sku];
-  const remaining = Math.max(0, stock - (cart[sku] || 0));
-  return { flame, sku, quantity, stock, remaining };
+  return { flame, sku, quantity, ...stockFor(sku) };
 }
 
-const status = stock => stock === null ? "Pendiente" : stock ? "Disponible" : "Agotado";
+const status = {loading:"Consultando stock…", error:"No se pudo consultar el stock", unconfigured:"Stock por confirmar",
+  "sold-out":"Agotado", available:"Disponible", unavailable:"No disponible"};
 function controls(el, amount, limit) {
   el.querySelector("output").value = amount;
   el.querySelector('[data-delta="-1"]').disabled = amount <= 1 || !limit;
   el.querySelector('[data-delta="1"]').disabled = amount >= limit;
 }
 function updatePanel(panel) {
-  const { flame, sku, quantity, stock, remaining } = infoFor(panel);
+  const { flame, sku, quantity, state, remaining } = infoFor(panel);
   const count = Math.min(quantity, remaining || 1);
   controls(panel,count,remaining);
   for (const button of panel.querySelectorAll("[data-fabric]")) {
     const option = fabrics.find(v => v.id === button.dataset.fabric);
     button.setAttribute("aria-pressed", String(fabric === option));
-    button.querySelector("small").textContent = status(config.shinobi.stock[skuFor(flame,option)]);
+    button.querySelector("small").textContent = status[stockFor(skuFor(flame,option)).state];
   }
   panel.querySelector("[data-price]").textContent = money(fabric.cents);
   if (panel.classList.contains("sl-product")) {
@@ -57,10 +37,10 @@ function updatePanel(panel) {
   }
   panel.querySelector("[data-version]").textContent = fabric.name;
   panel.querySelector("[data-sku]").textContent = sku;
-  panel.querySelector("[data-state]").textContent = stock && !remaining ? "Todo en carrito" : status(stock);
+  panel.querySelector("[data-state]").textContent = state==="available" && !remaining ? "Todo en carrito" : status[state];
   const submit = panel.querySelector("[data-add]");
   submit.disabled = count > remaining;
-  submit.textContent = stock === null ? "Stock pendiente" : !stock ? "Agotado" :
+  submit.textContent = state !== "available" ? status[state] :
     !remaining ? "Máximo en carrito" : "Agregar al carrito";
   const link = panel.querySelector("[data-detail]");
   if (link) link.href = productPath(flame) + "?fabric=" + fabric.id;
@@ -136,70 +116,14 @@ function wirePanel(panel) {
     } else if (delta) {
       controls(panel,quantity+Number(delta),remaining);
     } else if (button.hasAttribute("data-add") && quantity <= remaining) {
-      if (!setQuantity(cart,sku,(cart[sku] || 0)+quantity,config.shinobi.stock)) return;
-      panel.querySelector("output").value = "1";
-      saveCart();
-      quick?.close();
-      cartDialog.showModal();
+      if (addToCart(sku,quantity,()=>quick?.close())) {
+        panel.querySelector("output").value = "1";
+        updatePanel(panel);
+      }
     }
   });
 }
 
-function renderCart() {
-  const lines = cartLines(cart,config.shinobi.stock);
-  const count = lines.reduce((sum,l) => sum+l.quantity,0);
-  const badge = bag.querySelector("[data-bag-count]");
-  badge.hidden = !count;
-  badge.textContent = count;
-  bag.setAttribute("aria-label","Carrito de Shinobi Legacy: " + count);
-  const list = cartDialog.querySelector("[data-lines]");
-  list.replaceChildren();
-  for (const line of lines) {
-    const row = one("#cart-line").content.firstElementChild.cloneNode(true);
-    const {sku,flame,fabric: choice,quantity,available,subtotal} = line;
-    row.dataset.sku = sku;
-    row.querySelector("img").src = photoPath(flame,"front",true);
-    row.querySelector("h3").textContent = flame.name;
-    row.querySelector("p").textContent = choice.name + " · Talla única";
-    row.querySelector("small").textContent = sku + " · " + money(choice.cents) + " c/u";
-    row.querySelector("b").textContent = money(subtotal);
-    const stock = config.shinobi.stock[sku];
-    if (!available) row.querySelector("span").textContent = stock ? "Quedan " + stock : status(stock);
-    controls(row,quantity,stock);
-    list.append(row);
-  }
-  const valid = quote(cart,config);
-  cartDialog.querySelector(".sl-total output").value = money(lines.reduce((sum,l) => sum+l.subtotal,0));
-  cartDialog.querySelector("[data-checkout]").disabled = !valid;
-  cartDialog.querySelector("[data-cart-note]").textContent = !count ? "Tu carrito está vacío." :
-    valid ? config.deliveryNote : "Ajusta las cantidades o quita las prendas sin stock.";
-}
-function refresh() {
-  for (const card of all("[data-card]")) {
-    const f = flames.find(v=>v.id===card.dataset.card);
-    const stocks = fabrics.map(v=>config.shinobi.stock[skuFor(f,v)]);
-    const available = fabrics.filter((v,i)=>stocks[i]>0);
-    card.querySelector("[data-start]").textContent = available.length ?
-      (available.length > 1 ? "Desde " : "") + money(available[0].cents)
-      : stocks.includes(null) ? "Stock por confirmar" : "Agotado";
-  }
-  updatePanels();
-  renderCart();
-}
-
-cartDialog.addEventListener("click", e => {
-  const button = e.target.closest("button");
-  const row = button?.closest("[data-sku]");
-  if (!row) return;
-  const sku = row.dataset.sku;
-  const amount = button.hasAttribute("data-remove") ? 0 : cart[sku] + Number(button.dataset.delta);
-  if (!setQuantity(cart,sku,Math.min(amount,config.shinobi.stock[sku] ?? 0),config.shinobi.stock)) return;
-  saveCart();
-  const target = cartDialog.querySelector(`[data-sku="${sku}"] [data-delta="${button.dataset.delta}"]:enabled`);
-  (target || cartDialog.querySelector("[data-close]")).focus({preventScroll:true});
-});
-bag.onclick = () => cartDialog.showModal();
-cartDialog.querySelector(".sl-link").onclick = () => cartDialog.close();
 for (const dialog of all(".sl-dialog")) {
   dialog.querySelector("[data-close]").onclick = () => dialog.close();
   dialog.addEventListener("click", e => {
@@ -218,30 +142,8 @@ function initHero(hero) {
   }, {passive:true});
 }
 
-export const cartId = "shinobi-cart";
-export function checkoutProduct() {
-  const current = quote(cart,config);
-  return current && { id:cartId, name:current.summary, price:current.subtotal/100,
-    discountsEnabled:config.shinobi.discountsEnabled, designId:chapter, available:true, stock:null };
-}
-export async function verifyOrder(code, price) {
-  const current = quote(cart,config,code);
-  if (!current || current.total !== Math.round(price*100)) throw Error("Revisa las prendas del carrito.");
-  const response = await fetch("/api/shinobi-quote",{
-    method:"POST", headers:{"Content-Type":"application/json"},body:JSON.stringify({cart,code})
-  });
-  const result = await response.json().catch(() => ({}));
-  if (!response.ok) throw Error(result.error || "Revisa el stock.");
-  if (result.summary !== current.summary || result.total !== current.total || result.code !== current.code)
-    throw Error("El pedido cambió. Revisa el carrito antes de continuar.");
-  return orderText(result);
-}
-export function initShinobi(openCheckout) {
-  readCart();
-  window.addEventListener("storage", e => {
-    if (e.key === key || e.key === null) { readCart(); refresh(); }
-  });
-  window.addEventListener("pageshow", e => { if (e.persisted) { readCart(); refresh(); } });
+export function initShinobi() {
+  document.addEventListener("black-swords:cart-change",updatePanels);
   const selected = fabricSelection(new URLSearchParams(location.search).get("fabric"));
   fabric = fabrics.find(v=>v.id===selected) || fabrics[0];
   const gallery = one(".sl-product .sl-visual");
@@ -253,14 +155,6 @@ export function initShinobi(openCheckout) {
   }
   all(".sl-hero").forEach(initHero);
   all(".sl-panel").forEach(wirePanel);
-  for (const card of all("[data-card]")) {
-    wireView(card);
-    card.querySelector("[data-quick]").onclick = () => {
-      selectFlame(quick.querySelector(".sl-panel"),flames.find(f=>f.id===card.dataset.card));
-      quick.showModal();
-      quick.scrollTop = 0;
-    };
-  }
   document.addEventListener("click",event=>{
     const trigger = event.target.closest("[data-quick-design]");
     if (!trigger || !quick) return;
@@ -270,16 +164,10 @@ export function initShinobi(openCheckout) {
     quick.showModal();
     quick.scrollTop = 0;
   });
-  cartDialog.querySelector("[data-checkout]").onclick = () => {
-    if (!checkoutProduct()) return;
-    cartDialog.close();
-    openCheckout(cartId,bag);
-  };
 }
 
 export function renderShinobi(published) {
-  config = published;
-  refresh();
+  updatePanels();
   const detail = one(".sl-product");
   if (!detail) return;
   const f = flames.find(v=>v.id===detail.dataset.flame);

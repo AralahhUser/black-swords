@@ -5,6 +5,7 @@ import { extname } from "node:path";
 import { defaultConfig, normalizeConfig } from "../api/_lib/config.js";
 import { fixtureConfig } from "./catalog-fixtures.mjs";
 import { componentPreview, demoPath } from "./component-preview.mjs";
+import { createOrderQuote } from "../api/_lib/order-quote.js";
 import { json } from "../api/_lib/http.js";
 
 const dist = new URL("../dist/", import.meta.url);
@@ -28,6 +29,7 @@ if (!fixtures) try {
   console.warn("Sin acceso al catálogo publicado. Usando los valores iniciales.");
 }
 
+const mockQuote = createOrderQuote(async()=>config);
 const server = createServer(async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   try {
@@ -38,6 +40,7 @@ const server = createServer(async (req, res) => {
       if (fixtures && searchParams.get("state") === "error") return json(res,503,{error:"Fallo simulado."});
       return json(res,200,config);
     }
+    if (fixtures && pathname === "/api/order-quote") return mockQuote(req,res);
     if (pathname.startsWith("/api/") || req.method !== "GET") {
       return json(res,403,{error:"Vista previa local de solo lectura."});
     }

@@ -13,9 +13,6 @@ const crumbs = f => `<nav class="sl-crumb" aria-label="Ruta"><a href="/">Black S
   <a href="/collections/kuro-dynasty">Kuro Dynasty</a> /
   ${f ? `<a href="${chapter}">Shinobi Legacy</a> / ${f.name}` : "Shinobi Legacy"}</nav>`;
 
-export const bag = tool("ShoppingBag", "Carrito de Shinobi Legacy", 'class="sl-bag" data-open-cart aria-haspopup="dialog"')
-  .replace("</button>", '<span data-bag-count hidden></span></button>');
-
 export function hero(home) {
   return `<section class="sl sl-hero" aria-label="Shinobi Legacy">
     <div class="sl-track">${flames.map((f,i)=>`
@@ -124,16 +121,3 @@ export function product(f) {
 const close = tool("X","Cerrar",'class="sl-close" data-close');
 export const quickShop = `<dialog class="sl sl-dialog" data-quick-shop aria-label="Compra rápida">
   ${close}${panel(flames[0],"quick")}</dialog>`;
-export const cart = `<dialog class="sl sl-dialog sl-cart" data-cart aria-label="Carrito de Shinobi Legacy">
-  ${close}<p>Shinobi Legacy</p><h2>Carrito</h2>
-  <div data-lines></div>
-  <template id="cart-line"><article>
-    <img width="90" height="122" alt="">
-    <div><h3></h3><p></p><small></small><span></span>${quantity}</div>
-    <div><b></b>${tool("Trash2","Eliminar prenda","data-remove")}</div>
-  </article></template>
-  <div class="sl-total">Subtotal <output aria-live="polite"></output></div>
-  <p data-cart-note role="status"></p>
-  <button class="sl-cta" type="button" data-checkout disabled>Finalizar compra</button>
-  <a class="sl-link" href="${chapter}#catalogo">Seguir comprando</a>
-</dialog>`;

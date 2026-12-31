@@ -25,6 +25,7 @@
     <link rel="stylesheet" href="/modules/ui/tokens.css" />
     <link rel="stylesheet" href="/modules/ui/base.css" />
     <link rel="stylesheet" href="/modules/ui/store.css" />
+    <link rel="stylesheet" href="/modules/ui/commerce.css" />
   </head>
   <body class="bs-store">
     <!-- shell:header -->
@@ -33,63 +34,7 @@
         <!-- store:home -->
       </main>
 
-      <div class="checkout-modal" data-checkout-modal lang="es" aria-hidden="true">
-        <div class="checkout-panel" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
-          <button class="checkout-close" data-checkout-close type="button">Cerrar</button>
-          <p class="kicker">Black Swords / Tu pedido</p>
-          <h2 id="checkout-title">Finalizar compra</h2>
-          <form class="checkout-form" data-checkout-form>
-            <input data-checkout-product-id name="product-id" type="hidden" />
-            <div class="checkout-summary">
-              <div>
-                <span>Producto</span>
-                <output data-checkout-product name="product"></output>
-              </div>
-              <div>
-                <span>Precio</span>
-                <output data-checkout-price name="price"></output>
-              </div>
-              <p>Pago por Yape</p>
-            </div>
-            <label class="checkout-field discount-field" data-discount-field hidden>
-              <span>Código de descuento</span>
-              <input data-discount-code name="discount" type="text" placeholder="Ingresa tu código" autocomplete="off" />
-              <small class="discount-status" data-discount-status aria-live="polite"></small>
-            </label>
-            <fieldset class="checkout-field" data-checkout-sizes>
-              <legend>Talla</legend>
-              <div class="size-options">
-                <label class="size-option">
-                  <input name="size" type="radio" value="F" required />
-                  <span>Talla F</span>
-                </label>
-                <label class="size-option">
-                  <input name="size" type="radio" value="+Z" />
-                  <span>Talla +Z</span>
-                </label>
-              </div>
-            </fieldset>
-            <label class="checkout-field">
-              <span>Lugar de entrega</span>
-              <select name="delivery" data-checkout-delivery required>
-                <option value="">Elegir entrega</option>
-                <option value="Recojo coordinado">Recojo coordinado</option>
-                <option value="Entrega en Lima Metropolitana">Entrega en Lima Metropolitana</option>
-                <option value="Envío a provincias">Envío a provincias</option>
-              </select>
-            </label>
-            <label class="checkout-field">
-              <span>Dirección o referencia</span>
-              <textarea name="address" data-checkout-address rows="3" placeholder="Distrito, dirección o punto de entrega"></textarea>
-              <small class="checkout-help" data-checkout-delivery-note>Envío por cotizar.</small>
-            </label>
-            <button class="checkout-submit" type="submit">Finalizar compra</button>
-            <p class="checkout-note" data-sl-error role="alert" hidden></p>
-            <p class="checkout-note">Solicita el código QR de Yape por WhatsApp al +51 947 178 845.</p>
-          </form>
-        </div>
-      </div>
-
+      <!-- commerce:drawer -->
       <!-- shell:footer -->
 
       <div class="admin-modal" data-admin-modal lang="es" aria-hidden="true">

@@ -1,5 +1,7 @@
 // This script is injected by the local preview; no simulated order can leave it.
+document.documentElement.dataset.preview = "true";
 document.addEventListener("submit", event => {
+  if (event.target.matches("[data-order-form]")) return;
   event.preventDefault();
   event.stopImmediatePropagation();
   const feedback = event.target.querySelector("[data-sl-error]");

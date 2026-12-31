@@ -17,15 +17,16 @@ const paths = [
     "curse-flame","crimson-flame","chaos-flame","rose-flame"].map(id=>"/products/"+id),
 ];
 
-test("Build keeps 11 published paths and adds 11 storefront routes",()=>{
+test("Build keeps 11 published paths and 11 public additions plus 3 noindex routes",()=>{
   execFileSync(process.execPath,["scripts/build-kuro.mjs"],{cwd:root});
   assert.deepEqual(new Set(historicalPaths),new Set(paths));
-  assert.equal(routes.length,22);
+  assert.equal(routes.length,25);
   const sitemap = load("sitemap.xml");
-  for (const {path,anchors,theme} of routes) {
+  for (const {path,anchors,theme,noindex} of routes) {
     const html = load(outputPath(path));
     assert.ok(html.includes('rel="canonical" href="'+canonical(path)+'"'),path);
-    assert.ok(sitemap.includes("<loc>"+canonical(path)+"</loc>"),path);
+    assert.equal(sitemap.includes("<loc>"+canonical(path)+"</loc>"),!noindex,path);
+    assert.equal(html.includes('name="robots" content="noindex,follow"'),Boolean(noindex),path);
     assert.equal(/<main id="top"[^>]*data-theme=/.test(html),Boolean(theme),path);
     for (const id of anchors) assert.ok(hasId(html,id),path+"#"+id);
     for (let [,url] of html.matchAll(/(?:src|poster|srcset|href)="([^"]+)"/g)) {
@@ -87,6 +88,10 @@ test("Offline fixtures block external fetch and mutations; demo is preview-only"
     for (const path of ["/api/admin/config","/api/shinobi-quote"]) {
       assert.equal((await fetch(origin+path,{method:"POST",body:"{}"})).status,403);
     }
+    const quote = await fetch(origin+"/api/order-quote",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({lines:[{variantId:"spider-og:F",quantity:1}]})});
+    assert.equal(quote.status,200);
+    assert.equal((await quote.json()).merchandiseTotalCents,12900);
     const demo = await fetch(origin+"/__v2/components?theme=shinobi-legacy");
     assert.match(demo.headers.get("content-security-policy"),/connect-src 'self'/);
     assert.match(await demo.text(),/data-theme="shinobi"/);

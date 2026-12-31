@@ -1,7 +1,7 @@
 import { catalogSnapshot } from "../catalog/index.js";
 import { filtersFrom, filterProducts } from "../catalog/filter.js";
 import { collections } from "../collections/registry.js";
-import { bindCardGallery, cardStock, productCard } from "./product-card.js";
+import { bindCardGallery, productCard } from "./product-card.js";
 
 let snapshot = catalogSnapshot();
 let refresh;
@@ -36,20 +36,9 @@ function renderLists() {
     if (retry) retry.hidden = snapshot.phase!=="error";
   }
 }
-function renderPdp() {
-  const legacy = document.querySelector("[data-legacy-pdp]");
-  if (!legacy) return;
-  const product = snapshot.products.find(p=>p.productId===legacy.dataset.productId);
-  const stock = cardStock(product);
-  legacy.querySelector("[data-product-stock]").textContent = stock.label;
-  const buy = legacy.querySelector("[data-checkout-open]");
-  buy.disabled = !["available","unconfigured"].includes(stock.state);
-  buy.textContent = stock.state==="unconfigured" ? "Consultar compra" : stock.state==="available" ? "Comprar" : stock.label;
-}
 export function updateStoreView(phase,config) {
   snapshot = catalogSnapshot({phase,config});
   renderLists();
-  renderPdp();
 }
 
 export function initStoreView(reload) {

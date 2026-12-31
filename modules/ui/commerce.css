@@ -1,0 +1,56 @@
+.bs-buy-actions, .bs-commerce-nav { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.bs-buy-actions > .bs-button { flex:1; min-width:150px; }
+.bs-quantity { display:inline-grid; width:max-content; grid-template-columns:44px minmax(28px,auto) 44px; align-items:center; gap:0; }
+.bs-quantity .bs-button { width:44px; margin:0; padding:8px; }
+.bs-quantity output { padding-inline:5px; text-align:center; }
+.bs-quantity svg,.bs-cart-cost svg { width:16px; }
+.bs-size { margin:14px 0; padding:0; border:0; display:flex; gap:8px; }
+.bs-size legend { padding:0 0 8px; font-weight:700; }
+.bs-size label { position:relative; display:grid; place-items:center; width:52px; min-height:44px; }
+.bs-size input { opacity:0; position:absolute; inset:0; height:100%; width:100%; margin:0; cursor:pointer; }
+.bs-size span { display:grid; place-items:center; width:100%; height:100%; border:1px solid var(--bs-border); }
+.bs-size input:checked + span { color:var(--bs-surface); background:var(--bs-text); border-color:var(--bs-text); }
+.bs-size input:focus-visible + span { outline:2px solid var(--bs-focus); outline-offset:3px; }
+.bs-pdp [data-stock-inquiry] { margin-top:12px; background:var(--bs-elevated); color:var(--bs-text); }
+.bs-commerce .bs-text-link { display:inline-flex; min-height:44px; align-items:center; text-decoration:underline; text-underline-offset:4px; }
+.bs-commerce h1,.bs-commerce h2 { margin:0 0 14px; }
+.bs-commerce h2 { font-size:38px; }
+.bs-cart-lines, .bs-summary, .bs-order-lines { max-width:850px; }
+.bs-cart-item {
+  padding:16px 0; border-block-start:1px solid var(--bs-border); display:grid;
+  align-items:start; grid-template-columns:80px minmax(0,1fr) auto; gap:16px;
+}
+.bs-cart-item:not(:has(img)) .bs-cart-description { grid-column:2; }
+.bs-cart-item img { width:80px; height:120px; object-fit:cover; }
+.bs-cart-description, .bs-cart-cost { display:grid; justify-items:start; gap:6px; min-width:0; }
+.bs-cart-description a { font-weight:700; text-decoration:underline; text-underline-offset:3px; overflow-wrap:anywhere; }
+.bs-cart-description small { color:var(--bs-muted); overflow-wrap:anywhere; }
+.bs-cart-description .bs-order-error,[data-order-feedback] { color:#f4baad; }
+.bs-cart-cost { justify-items:end; white-space:nowrap; }
+.bs-summary { border-block:1px solid var(--bs-border); padding:12px 0; margin:8px 0 16px; }
+.bs-summary p, .bs-order-lines li { display:flex; justify-content:space-between; align-items:start; gap:12px; }
+.bs-commerce-nav { margin-top:16px; }
+.bs-commerce-nav .bs-button { padding-inline:16px; }
+.bs-order-columns { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:24px; align-items:start; }
+.bs-order-block { min-width:0; margin:0; padding:16px; border:1px solid var(--bs-border); }
+.bs-order-block legend,.bs-order-block h2 { font:700 22px/1 var(--display); text-transform:uppercase; }
+.bs-order-block .bs-field { margin-bottom:16px; }
+.bs-order-block .bs-field :is(input,select,textarea) { font-size:16px; width:100%; }
+.bs-order-block textarea { color:var(--bs-text); background:var(--bs-elevated); border:1px solid var(--bs-border); padding:8px; }
+.bs-order-block .bs-button { padding-inline:14px; }
+.bs-order-lines { list-style:none; padding:0; margin:0; }
+.bs-order-lines li { padding:8px 0; border-bottom:1px solid var(--bs-border); }
+.bs-order-lines strong { white-space:nowrap; }
+.bs-order-lines small { color:var(--bs-muted); }
+.bs-drawer { margin-inline:auto 0; margin-block:0; width:min(100%,550px); max-width:100%; max-height:none; height:100%; border:0; padding:12px 0 18px; overflow:auto; }
+.bs-drawer::backdrop { background:#000a; }
+.bs-drawer [data-close-commerce] { margin:0 16px 0 auto; display:grid; place-items:center; width:44px; }
+.bs-drawer .bs-commerce { padding:24px 16px 40px; }
+.bs-drawer .bs-order-columns { grid-template-columns:1fr; }
+body:has(.bs-drawer[open]) { overflow:hidden; }
+@media (max-width:700px) {
+  .bs-order-columns { grid-template-columns:1fr; gap:16px; }
+  .bs-cart-item { grid-template-columns:58px minmax(0,1fr) auto; gap:8px; }
+  .bs-cart-item img { width:58px; height:87px; }
+  .bs-cart-cost { font-size:13px; }
+}

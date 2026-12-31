@@ -11,6 +11,7 @@ export const routes = [
   {path:"/", anchors:homeAnchors},
   {path:"/shop", anchors:["top","busqueda"]},
   {path:"/collections", anchors:["top"]},
+  ...["/cart","/checkout","/admin"].map(path=>({path,anchors:["top"],noindex:true})),
   ...collections.filter(c=>c.path).map(c=>({path:c.path,theme:c.theme,
     anchors:c.path===chapter?["top","catalogo","choose","fabric"]:["top","catalogo"]})),
   ...variants.map(v=>({path:v.path, anchors:["top","compra"]})),
@@ -20,7 +21,7 @@ export const routes = [
 export const outputPath = path => path === "/" ? "index.html" : path.slice(1) + ".html";
 export const proposedAliases = {"/collections/shinobi-legacy":chapter};
 export const plannedRoutes = [
-  "/cart", "/checkout", "/admin", "/ayuda/*",
+  "/ayuda/*",
 ];
 export const legacyProductHref = product => {
   return "/products/" + product.id;

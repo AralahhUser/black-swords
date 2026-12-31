@@ -60,6 +60,12 @@ export const getAdminUser = async () => {
   return row || null;
 };
 
+export const getPublishedConfig = async () => {
+  const sql = getSql();
+  const [row] = await sql`select published from bs_store_config where id = 1`;
+  return row ? normalizeConfig(row.published) : null;
+};
+
 export const saveDraft = async (config) => {
   await ensureSchema();
   const sql = getSql();
