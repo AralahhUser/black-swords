@@ -3,6 +3,7 @@ import { neon } from "@neondatabase/serverless";
 import { copyDefaultConfig, normalizeConfig } from "./config.js";
 
 let schemaPromise;
+const publishedConfig = value => normalizeConfig(value, process.env.CHECKOUT_WHATSAPP_CONFIRMED_NUMBER);
 
 export const getSql = () => {
   if (hostedPreview || !process.env.DATABASE_URL) {
@@ -49,8 +50,8 @@ export const getStoreConfig = async () => {
   const sql = getSql();
   const [row] = await sql`select published, draft from bs_store_config where id = 1`;
   return {
-    published: normalizeConfig(row?.published || copyDefaultConfig()),
-    draft: row?.draft ? normalizeConfig(row.draft) : null,
+    published: publishedConfig(row?.published || copyDefaultConfig()),
+    draft: row?.draft ? publishedConfig(row.draft) : null,
   };
 };
 
@@ -64,7 +65,7 @@ export const getAdminUser = async () => {
 export const getPublishedConfig = async () => {
   const sql = getSql();
   const [row] = await sql`select published from bs_store_config where id = 1`;
-  return row ? normalizeConfig(row.published) : null;
+  return row ? publishedConfig(row.published) : null;
 };
 
 export const saveDraft = async (config) => {

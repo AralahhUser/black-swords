@@ -1,5 +1,7 @@
 import { json, methodNotAllowed, readJson } from "./http.js";
 import { quoteOrder } from "../../modules/commerce/quote.js";
+import { checkoutContact } from "../../modules/commerce/contact.js";
+import { requestLimit } from "./request-policy.js";
 
 const errors = {
   "invalid-input":"La solicitud no es válida.", "invalid-lines":"Revisa las variantes y cantidades.",
@@ -9,16 +11,16 @@ const errors = {
   "catalog-unavailable":"No se pudo verificar el catálogo. Intenta nuevamente.",
 };
 
-export function createOrderQuote(readPublished) {
+export function createOrderQuote(readPublished,{preview = false, limit = requestLimit(60,60_000)} = {}) {
   return async (req,res)=>{
     if (req.method!=="POST") return methodNotAllowed(res,["POST"]);
+    if (!limit(req,res)) return;
     try {
       const body = await readJson(req,8192);
       const published = await readPublished();
       const result = quoteOrder(body,published);
       if (!result.ok) return json(res,result.status,{reason:result.reason,error:errors[result.reason],pools:result.pools});
-      const contact = String(published.whatsappNumber || "").replace(/\D/g,"");
-      if (!/^\d{8,15}$/.test(contact)) return json(res,503,{error:"Contacto no disponible. Intenta nuevamente."});
+      const contact = checkoutContact(published,{preview});
       return json(res,200,{...result,contact,deliveryNote:published.deliveryNote});
     } catch(error) {
       const status = [400,413].includes(error.statusCode) ? error.statusCode : 503;

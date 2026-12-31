@@ -3,7 +3,8 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname } from "node:path";
 import { defaultConfig, normalizeConfig } from "../api/_lib/config.js";
-import { fixtureConfig } from "./catalog-fixtures.mjs";
+import { previewConfig } from "../api/_lib/preview.js";
+import { publicStore } from "../api/_lib/public-store.js";
 import { componentPreview, demoPath } from "./component-preview.mjs";
 import { createOrderQuote } from "../api/_lib/order-quote.js";
 import { json } from "../api/_lib/http.js";
@@ -21,7 +22,7 @@ const guard = await readFile(new URL("./preview-guard.js",import.meta.url));
 const components = await readFile(new URL("./component-preview.js",import.meta.url));
 const localFont = font && fixtures ? await readFile(font) : null;
 const noExternal = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'; form-action 'none'; object-src 'none'; frame-src 'none'";
-let config = fixtures ? fixtureConfig() : normalizeConfig(defaultConfig);
+let config = fixtures ? previewConfig() : normalizeConfig(defaultConfig);
 if (!fixtures) try {
   const response = await fetch("https://www.blackswords.lat/api/public-config", { signal:AbortSignal.timeout(3500) });
   if (response.ok) config = normalizeConfig(await response.json());
@@ -29,7 +30,7 @@ if (!fixtures) try {
   console.warn("Sin acceso al catálogo publicado. Usando los valores iniciales.");
 }
 
-const mockQuote = createOrderQuote(async()=>config);
+const mockQuote = createOrderQuote(async()=>config,{preview:fixtures});
 const server = createServer(async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   try {
@@ -38,7 +39,7 @@ const server = createServer(async (req, res) => {
     res.setHeader("X-Robots-Tag","noindex, nofollow");
     if (pathname === "/api/public-config" && req.method === "GET") {
       if (fixtures && searchParams.get("state") === "error") return json(res,503,{error:"Fallo simulado."});
-      return json(res,200,config);
+      return json(res,200,publicStore(config,{preview:fixtures}));
     }
     if (fixtures && pathname === "/api/order-quote") return mockQuote(req,res);
     if (pathname.startsWith("/api/") || req.method !== "GET") {

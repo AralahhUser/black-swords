@@ -3,13 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Black Swords | Shinobi Legacy</title>
-    <meta name="description" content="Descubre Shinobi Legacy, el nuevo capítulo de Kuro Dynasty. Cuatro diseños tribales en tela delgada y gruesa. Explora todos los drops de Black Swords." />
+    <title>Black Swords | __ACTIVE_RELEASE_NAME__</title>
+    <meta name="description" content="Descubre __ACTIVE_RELEASE_NAME__ de Black Swords. __ACTIVE_RELEASE_DESCRIPTION__" />
     <link rel="canonical" href="https://www.blackswords.lat/" />
-    <meta property="og:title" content="Black Swords | Shinobi Legacy" />
-    <meta property="og:description" content="Cuatro diseños tribales y dos versiones textiles. Descubre el nuevo capítulo de Kuro Dynasty." />
+    <meta property="og:title" content="Black Swords | __ACTIVE_RELEASE_NAME__" />
+    <meta property="og:description" content="__ACTIVE_RELEASE_DESCRIPTION__" />
     <meta property="og:url" content="https://www.blackswords.lat/" />
-    <meta property="og:image" content="https://www.blackswords.lat/assets/kuro/shinobi/curse-flame-front.webp" />
+    <meta property="og:image" content="__ACTIVE_RELEASE_IMAGE__" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -45,10 +45,6 @@
               <label class="admin-field">
                 <span>Contraseña</span>
                 <input data-admin-password name="admin-password" type="password" autocomplete="current-password" required />
-              </label>
-              <label class="admin-field admin-confirm-field" data-admin-confirm-field>
-                <span>Confirmar contraseña</span>
-                <input data-admin-confirm name="admin-confirm" type="password" autocomplete="new-password" />
               </label>
               <button class="admin-submit" data-admin-auth-submit type="submit">Crear acceso</button>
               <p class="admin-status" data-admin-auth-status aria-live="polite"></p>
@@ -120,7 +116,7 @@
                 </div>
                 <div class="admin-page-grid">
                   <label class="admin-field">
-                    <span>Título del lanzamiento</span>
+                    <span>Título histórico de Spider-Man</span>
                     <input data-admin-release-title name="release-title" type="text" required />
                   </label>
                   <label class="admin-field">
@@ -133,7 +129,12 @@
                   </label>
                   <label class="admin-field">
                     <span>WhatsApp de pedidos</span>
-                    <input data-admin-whatsapp name="whatsapp" type="tel" inputmode="tel" required />
+                    <input data-admin-whatsapp name="whatsapp" type="tel" inputmode="tel" autocomplete="tel"
+                      placeholder="+51 9…" maxlength="24" pattern="\+?51[ \-]*9([ \-]*[0-9]){8}" />
+                  </label>
+                  <label class="admin-field">
+                    <span>Confirmo este WhatsApp para recibir pedidos</span>
+                    <input data-admin-whatsapp-confirmed name="whatsapp-confirmed" type="checkbox" />
                   </label>
                   <label class="admin-field">
                     <span>Nota de envío</span>

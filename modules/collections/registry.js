@@ -14,6 +14,7 @@ export const collections = [
 ];
 
 export const collectionById = id => collections.find(item => item.id === id);
+export const activeRelease = collectionById("shinobi-legacy");
 export const collectionHref = id => {
   const {path, anchor} = collectionById(id);
   return `${path || "/"}#${anchor}`;

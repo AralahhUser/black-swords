@@ -27,7 +27,8 @@ const readCookies = (req) => Object.fromEntries(
 );
 
 export const getSessionAdminId = (req) => {
-  const token = readCookies(req)[cookieName];
+  let token;
+  try { token = readCookies(req)[cookieName]; } catch { return null; }
   if (!token) return null;
   const [payload, signature] = token.split(".");
   if (!payload || !signature) return null;
@@ -66,7 +67,7 @@ export const verifyPassword = (password, stored) => {
 
 export const createSessionCookie = (req, id) => {
   const payload = encode(JSON.stringify({ id, exp: Date.now() + sessionLifetime * 1000 }));
-  const secure = req.headers["x-forwarded-proto"] === "https" ? "; Secure" : "";
+  const secure = process.env.VERCEL || req.headers["x-forwarded-proto"] === "https" ? "; Secure" : "";
   return `${cookieName}=${encodeURIComponent(`${payload}.${sign(payload)}`)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${sessionLifetime}${secure}`;
 };
 

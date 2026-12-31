@@ -2,6 +2,7 @@ import { catalogSnapshot } from "../catalog/index.js";
 import { cardStock, escapeHtml } from "../ui/product-card.js";
 import { createCartSession, storageKey, legacyKey } from "./session.js";
 import { pickup, deliveryDetails, inquiryLink, money, variantLabel, orderLink } from "./order-message.js";
+import { checkoutContact } from "./contact.js";
 
 const browserStorage = name=>{ try { return window[name]; } catch { return null; } };
 const session = createCartSession([browserStorage("localStorage"),browserStorage("sessionStorage")]);
@@ -73,7 +74,7 @@ function renderPickers() {
     const inquiry = root.querySelector("[data-stock-inquiry]");
     const legacy = root.hasAttribute("data-legacy-pdp");
     const url = legacy && stock.state==="unconfigured" && configuration ?
-      inquiryLink(configuration.whatsappNumber,p.name) : null;
+      inquiryLink(checkoutContact(configuration,{preview:Boolean(document.documentElement.dataset.preview)}),p.name) : null;
     inquiry.hidden = !url;
     if (url) inquiry.href = url;
     else inquiry.removeAttribute("href");
@@ -230,6 +231,12 @@ function wireOrder(view) {
         return;
       }
       showQuote(view,quote,input.details);
+      if (!quote.contact) {
+        approved=null;
+        send.hidden=true;
+        feedback.textContent="WhatsApp de pedidos pendiente de confirmar. Tu carrito sigue guardado.";
+        return;
+      }
       if (!final || !same(previous,{quote,input})) {
         feedback.textContent = final ? "El pedido cambió. Revisa y confirma nuevamente." :
           input.code.trim() && !quote.discount.applied ? "No se aplicó el código de descuento." : "";

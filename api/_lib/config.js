@@ -2,13 +2,15 @@ import { normalizeKuro } from "../../kuro-data.js";
 import { normalizeShinobi } from "../../shinobi-data.js";
 
 import { legacyDefaults, legacyPriceCents } from "../../modules/catalog/legacy.js";
+import { normalizeContact } from "../../modules/commerce/contact.js";
 
 export const defaultConfig = {
   catalogVersion: "spider-man-2026",
   releaseTitle: "Black Swords × Spider-Man",
   instagramUrl: "https://www.instagram.com/blackswords_official/",
   tiktokUrl: "",
-  whatsappNumber: "51947178845",
+  whatsappNumber: "",
+  whatsappConfirmed: false,
   deliveryNote: "Envío por cotizar",
   discountsEnabled: true,
   legacyDiscountsEnabled: true,
@@ -29,7 +31,10 @@ const clone = (value) => JSON.parse(JSON.stringify(value));
 const productIds = new Set(defaultConfig.products.map((product) => product.id));
 const legacyProductIds = new Set(defaultConfig.legacyProducts.map((product) => product.id));
 
-export const normalizeConfig = (candidate = {}) => {
+export const normalizeConfig = (candidate = {}, approvedLegacyContact) => {
+  const contact = normalizeContact(candidate.whatsappNumber);
+  const ownerApproved = candidate.whatsappConfirmed === undefined &&
+    contact !== null && contact === normalizeContact(approvedLegacyContact);
   const incomingProducts = Array.isArray(candidate.products) ? candidate.products : [];
   const incomingLegacyProducts = Array.isArray(candidate.legacyProducts) ? candidate.legacyProducts : [];
   const hasCurrentCatalog = candidate.catalogVersion === defaultConfig.catalogVersion
@@ -90,7 +95,8 @@ export const normalizeConfig = (candidate = {}) => {
       : defaultConfig.releaseTitle,
     instagramUrl: String(candidate.instagramUrl || defaultConfig.instagramUrl).trim() || defaultConfig.instagramUrl,
     tiktokUrl: String(candidate.tiktokUrl || "").trim(),
-    whatsappNumber: String(candidate.whatsappNumber || defaultConfig.whatsappNumber).replace(/\D/g, ""),
+    whatsappNumber: contact || "",
+    whatsappConfirmed: Boolean(contact) && (candidate.whatsappConfirmed === true || ownerApproved),
     deliveryNote: String(candidate.deliveryNote || defaultConfig.deliveryNote).trim() || defaultConfig.deliveryNote,
     discountsEnabled,
     legacyDiscountsEnabled,

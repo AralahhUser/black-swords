@@ -1,5 +1,5 @@
 import { catalogSnapshot } from "../modules/catalog/index.js";
-import { collectionById, collections } from "../modules/collections/registry.js";
+import { activeRelease, collectionById, collections } from "../modules/collections/registry.js";
 import { productCard } from "../modules/ui/product-card.js";
 import { buyControls } from "./commerce.mjs";
 import { legacySizes, legacyPriceCents } from "../modules/catalog/legacy.js";
@@ -50,8 +50,8 @@ function collectionCards() {
 }
 
 export function home() {
-  return cover(collectionById("shinobi-legacy"),true) +
-    catalogBlock({title:"New Arrivals",collection:"shinobi-legacy",quick:true,extra:link("/shop","Ver todo",true)}) +
+  return cover(activeRelease,true) +
+    catalogBlock({title:"New Arrivals",collection:activeRelease.id,quick:true,extra:link("/shop","Ver todo",true)}) +
     `<section class="bs-layout bs-directory-feature" id="collections">
       <header class="bs-heading"><h2>Collections</h2>${link("/collections","Ver colecciones",true)}</header>
       ${collectionCards()}</section>`;

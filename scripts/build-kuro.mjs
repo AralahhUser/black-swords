@@ -9,7 +9,7 @@ import { canonical, routes, origin, outputPath } from "../modules/routes.js";
 import { sharedShell } from "./shell.mjs";
 import * as commerce from "./commerce.mjs";
 import * as store from "./storefront.mjs";
-import { collectionById } from "../modules/collections/registry.js";
+import { activeRelease, collectionById } from "../modules/collections/registry.js";
 import { legacyDesigns } from "../modules/catalog/legacy.js";
 const route = "/collections/" + dynasty.slug;
 const styles = ["styles.css","kuro.css","shinobi.css","modules/ui/shell.css","modules/ui/tokens.css",
@@ -21,6 +21,9 @@ const detail = `<dialog class="kd-detail" aria-label="Detalle de la prenda">
     </dialog>`;
 const source = await readFile("index.html", "utf8");
 const template = (hostedPreview ? source.replace("<head>","<head>\n    <script src=\"/preview-guard.js\"></script>") : source)
+  .replaceAll("__ACTIVE_RELEASE_NAME__",activeRelease.name)
+  .replaceAll("__ACTIVE_RELEASE_DESCRIPTION__",activeRelease.description)
+  .replaceAll("__ACTIVE_RELEASE_IMAGE__",origin + activeRelease.image)
   .replace("<!-- shell:header -->", sharedShell("header",{bag:commerce.bag}))
   .replace("<!-- shell:footer -->", sharedShell("footer"))
   .replace("</main>", "</main>" + detail)

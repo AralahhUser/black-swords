@@ -5,6 +5,10 @@ import { once } from "node:events";
 import { fixtureConfig } from "../scripts/catalog-fixtures.mjs";
 import { createOrderQuote } from "../api/_lib/order-quote.js";
 import { createAdminConfig } from "../api/_lib/admin-config.js";
+import { previewConfig } from "../api/_lib/preview.js";
+import { publicStore } from "../api/_lib/public-store.js";
+import { normalizeConfig } from "../api/_lib/config.js";
+import { requestLimit } from "../api/_lib/request-policy.js";
 import { createCartSession, storageKey, legacyKey } from "../modules/commerce/session.js";
 import { deliveryDetails, deliveryOptions, inquiryLink, orderLink, pickup } from "../modules/commerce/order-message.js";
 
@@ -27,6 +31,7 @@ test("Order HTTP contract validates again after stock changes, without writes",a
   const q=await call(handler,"POST",{lines});
   assert.equal(q.status,200);
   assert.equal(q.body.merchandiseTotalCents,12900);
+  assert.equal(q.body.contact,null);
   assert.equal(q.headers["Cache-Control"],"no-store");
   assert.equal((await call(handler,"GET")).status,405);
   data.products[0].stock=null;
@@ -39,12 +44,12 @@ test("Order HTTP contract validates again after stock changes, without writes",a
 });
 
 test("Stock inquiry is not an order; delivery rules preserve shipping privacy",async()=>{
-  const config=fixtureConfig();
+  const config=previewConfig();
   const inquiry=new URL(inquiryLink(config.whatsappNumber,"Venom OG"));
   assert.equal(inquiry.hostname,"wa.me");
   assert.equal(inquiry.searchParams.get("text"),"Hola, Black Swords. ¿Podrían confirmarme la disponibilidad de Venom OG?");
   assert.equal(inquiryLink("abc","Venom"),null);
-  const quote=(await call(createOrderQuote(async()=>config),"POST",
+  const quote=(await call(createOrderQuote(async()=>config,{preview:true}),"POST",
     {lines:[{variantId:"spider-og:+Z",quantity:1}]})).body;
   for(const delivery of deliveryOptions.slice(1)){
     assert.equal(deliveryDetails(delivery,"   "),null);
@@ -58,6 +63,37 @@ test("Stock inquiry is not an order; delivery rules preserve shipping privacy",a
   assert.doesNotMatch(message,/No debe incluirse|Dirección|Envío por cotizar/);
   assert.match(message,/Talla \+Z/);
   assert.doesNotMatch(message,/Pago confirmado|Pedido recibido/);
+});
+
+test("The public catalog does not expose private codes or unconfirmed contact",()=>{
+  const config=fixtureConfig();
+  const number="51900000000";
+  config.whatsappNumber=number;
+  const data=publicStore(config);
+  assert.equal(data.activeRelease.id,"shinobi-legacy");
+  assert.equal(data.whatsappNumber,null);
+  assert.equal(data.contactState,"unconfigured");
+  assert.equal(Object.hasOwn(data,"discounts"),false);
+  assert.equal(publicStore({...config,whatsappConfirmed:true}).whatsappNumber,number);
+  assert.equal(publicStore(previewConfig()).whatsappNumber,null);
+  assert.equal(publicStore(previewConfig(),{preview:true}).contactState,"preview");
+  assert.equal(normalizeConfig({whatsappNumber:number},number).whatsappConfirmed,true);
+  assert.equal(normalizeConfig({whatsappNumber:number,whatsappConfirmed:false},number).whatsappConfirmed,false);
+  assert.equal(normalizeConfig({whatsappNumber:number},"51900000001").whatsappConfirmed,false);
+});
+
+test("Quote throttling returns an actionable retry without reading inventory", async()=>{
+  let reads=0, time=0;
+  const handler=createOrderQuote(async()=>{reads++;return fixtureConfig();},
+    {limit:requestLimit(1,30_000,()=>time)});
+  const lines=[{variantId:"spider-og:F",quantity:1}];
+  assert.equal((await call(handler,"POST",{lines})).status,200);
+  const limited=await call(handler,"POST",{lines});
+  assert.equal(limited.status,429);
+  assert.equal(limited.headers["Retry-After"],"30");
+  assert.equal(reads,1);
+  time=30_000;
+  assert.equal((await call(handler,"POST",{lines})).status,200);
 });
 
 function mockStorage() {
@@ -111,12 +147,18 @@ test("Auth gate is evaluated before draft I/O and authenticated drafts stay isol
   });
   assert.equal((await call(handler,"POST",{mode:"publish",config:{}})).status,401);
   assert.deepEqual([reads,writes],[0,0]);
-  const allowed={testsession:"fixture-admin"};
+  const allowed={testsession:"fixture-admin",host:"shop.example",origin:"https://shop.example"};
   const draft=structuredClone(store.published);
   draft.shinobi.stock["BS-KD-SL-CF-LW"]=40;
+  assert.equal((await call(handler,"POST",{mode:"draft",config:draft},{...allowed,origin:"https://other.example"})).status,403);
+  assert.equal((await call(handler,"POST",{mode:"publish",config:draft},allowed)).status,400);
+  assert.equal((await call(handler,"POST",{mode:"draft",config:{...draft,deliveryNote:"a".repeat(66_000)}},allowed)).status,413);
   assert.equal((await call(handler,"POST",{mode:"draft",config:draft},allowed)).status,200);
   assert.equal((await call(handler,"GET",undefined,allowed)).body.shinobi.stock["BS-KD-SL-CF-LW"],40);
   assert.equal(store.published.shinobi.stock["BS-KD-SL-CF-LW"],4);
   assert.equal((await call(handler,"POST",{mode:"invalid",config:draft},allowed)).status,400);
   assert.equal(writes,1);
+  assert.equal((await call(handler,"POST",{mode:"publish",config:draft,confirmed:true},allowed)).status,200);
+  assert.equal(store.published.shinobi.stock["BS-KD-SL-CF-LW"],40);
+  assert.equal(store.draft,null);
 });

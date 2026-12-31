@@ -8,6 +8,7 @@ import { legacyDefaults, legacyDesigns, legacyPriceCents } from "./modules/catal
 import { initStoreView, updateStoreView } from "./modules/ui/storefront.js";
 
 import { initCommerce, setCommerceConfig } from "./modules/commerce/ui.js";
+import { normalizeContact, previewContact } from "./modules/commerce/contact.js";
 
 const adminModal = document.querySelector("[data-admin-modal]");
 const adminOpen = document.querySelector("[data-admin-open]");
@@ -17,7 +18,6 @@ const adminAuthForm = document.querySelector("[data-admin-auth-form]");
 const adminAuthCopy = document.querySelector("[data-admin-auth-copy]");
 const adminAuthSubmit = document.querySelector("[data-admin-auth-submit]");
 const adminAuthStatus = document.querySelector("[data-admin-auth-status]");
-const adminConfirmField = document.querySelector("[data-admin-confirm-field]");
 const adminDashboard = document.querySelector("[data-admin-dashboard]");
 const adminProductList = document.querySelector("[data-admin-product-list]");
 const adminDiscountList = document.querySelector("[data-admin-discount-list]");
@@ -40,20 +40,13 @@ const defaultStoreConfig = {
   releaseTitle: "Black Swords × Spider-Man",
   instagramUrl: "https://www.instagram.com/blackswords_official/",
   tiktokUrl: "",
-  whatsappNumber: "51947178845",
+  whatsappNumber: "",
   deliveryNote: "Envío por cotizar",
   discountsEnabled: true,
   legacyDiscountsEnabled: true,
   products: legacyDefaults("spider-man"),
   legacyProducts: legacyDefaults("dragon-ball-z"),
-  discounts: [
-    { code: "Calitos", rate: 12, active: true },
-    { code: "pollitoaaron", rate: 10, active: true },
-    { code: "alesso69", rate: 10, active: true },
-    { code: "Italo", rate: 10, active: true },
-    { code: "gerafit", rate: 10, active: true },
-    { code: "diegouss", rate: 10, active: true },
-  ],
+  discounts: [],
 };
 
 const currentProductIds = new Set(defaultStoreConfig.products.map((product) => product.id));
@@ -119,7 +112,10 @@ const normalizeStoreConfig = (candidate = {}) => {
       : defaultStoreConfig.releaseTitle,
     instagramUrl: String(candidate.instagramUrl || defaultStoreConfig.instagramUrl).trim() || defaultStoreConfig.instagramUrl,
     tiktokUrl: String(candidate.tiktokUrl || "").trim(),
-    whatsappNumber: String(candidate.whatsappNumber || defaultStoreConfig.whatsappNumber).replace(/\D/g, ""),
+    whatsappNumber: candidate.preview === true && candidate.whatsappNumber === previewContact
+      ? previewContact : normalizeContact(candidate.whatsappNumber) || "",
+    whatsappConfirmed: candidate.whatsappConfirmed === true,
+    preview: candidate.preview === true,
     deliveryNote: String(candidate.deliveryNote || defaultStoreConfig.deliveryNote).trim() || defaultStoreConfig.deliveryNote,
     discountsEnabled,
     legacyDiscountsEnabled,
@@ -131,7 +127,6 @@ const normalizeStoreConfig = (candidate = {}) => {
 
 let publishedConfig = normalizeStoreConfig(defaultStoreConfig);
 let draftConfig = cloneConfig(publishedConfig);
-let adminSetupMode = false;
 
 let kuroProducts = kuroCatalog(publishedConfig.kuro);
 const getProductConfig = (id) => [...publishedConfig.products, ...publishedConfig.legacyProducts, ...kuroProducts]
@@ -275,8 +270,6 @@ const applyStoreConfig = (config) => {
   kuroProducts = kuroCatalog(normalized.kuro);
   renderKuro(kuroProducts);
   renderShinobi(normalized);
-  const releaseTitle = document.querySelector("#release-title");
-  if (releaseTitle) releaseTitle.textContent = normalized.releaseTitle;
   document.querySelectorAll("[data-instagram-link]").forEach((link) => {
     link.href = normalized.instagramUrl;
   });
@@ -413,6 +406,8 @@ const renderAdminForm = (config) => {
   if (instagram) instagram.value = normalized.instagramUrl;
   if (tiktok) tiktok.value = normalized.tiktokUrl;
   if (whatsapp) whatsapp.value = normalized.whatsappNumber;
+  const confirmed = document.querySelector("[data-admin-whatsapp-confirmed]");
+  if (confirmed) confirmed.checked = normalized.whatsappConfirmed;
   if (deliveryNote) deliveryNote.value = normalized.deliveryNote;
   const spiderDiscounts = document.querySelector("[data-admin-spider-discounts]");
   const dbzDiscounts = document.querySelector("[data-admin-dbz-discounts]");
@@ -449,6 +444,7 @@ const readAdminForm = () => {
     instagramUrl: document.querySelector("[data-admin-instagram]")?.value,
     tiktokUrl: document.querySelector("[data-admin-tiktok]")?.value,
     whatsappNumber: document.querySelector("[data-admin-whatsapp]")?.value,
+    whatsappConfirmed: document.querySelector("[data-admin-whatsapp-confirmed]")?.checked === true,
     deliveryNote: document.querySelector("[data-admin-delivery-note]")?.value,
   });
 };
@@ -482,7 +478,7 @@ const publishAdminChanges = async () => {
       method: "POST",
       credentials: "same-origin",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mode: "publish", config }),
+      body: JSON.stringify({ mode: "publish", config, confirmed: true }),
     });
     const payload = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(payload.error || "No se pudo publicar.");
@@ -498,25 +494,20 @@ const publishAdminChanges = async () => {
 };
 
 const showAdminAuth = async () => {
-  let isSetup = false;
-  try {
-    const response = await fetch("/api/admin/auth", { credentials: "same-origin", cache: "no-store" });
-    if (!response.ok) throw new Error("Backend no disponible.");
-    isSetup = !(await response.json()).configured;
-  } catch (error) {
-    setAuthStatus(error.message || "Backend no disponible.", "invalid");
-  }
-  adminSetupMode = isSetup;
   adminAuthView.hidden = false;
   adminDashboard.hidden = true;
   adminAuthForm?.reset();
-  adminConfirmField.hidden = !isSetup;
-  adminConfirmField?.querySelector("input")?.toggleAttribute("required", isSetup);
-  if (adminAuthCopy) adminAuthCopy.textContent = isSetup
-    ? "Configura el acceso para administrar la tienda."
-    : "Ingresa tus credenciales para continuar.";
-  if (adminAuthSubmit) adminAuthSubmit.textContent = isSetup ? "Crear acceso" : "Ingresar";
+  if (adminAuthSubmit) adminAuthSubmit.disabled = true;
+  if (adminAuthCopy) adminAuthCopy.textContent = "Ingresa tus credenciales para continuar.";
   setAuthStatus("");
+  try {
+    const response = await fetch("/api/admin/auth", { credentials: "same-origin", cache: "no-store" });
+    if (!response.ok) throw new Error("Backend no disponible.");
+    if (!(await response.json()).configured) throw new Error("Acceso pendiente de configurar por el propietario.");
+    if (adminAuthSubmit) adminAuthSubmit.disabled = false;
+  } catch (error) {
+    setAuthStatus(error.message || "Backend no disponible.", "invalid");
+  }
 };
 
 const showAdminDashboard = () => {
@@ -566,13 +557,8 @@ adminAuthForm?.addEventListener("submit", async (event) => {
   event.preventDefault();
   const id = String(document.querySelector("[data-admin-id]")?.value || "").trim();
   const password = String(document.querySelector("[data-admin-password]")?.value || "");
-  const confirmPassword = String(document.querySelector("[data-admin-confirm]")?.value || "");
   if (id.length < 3 || password.length < 8) {
     setAuthStatus("Usa un ID de 3 caracteres y una contraseña de 8 como mínimo.", "invalid");
-    return;
-  }
-  if (adminSetupMode && password !== confirmPassword) {
-    setAuthStatus("Las contraseñas no coinciden.", "invalid");
     return;
   }
   try {
@@ -580,7 +566,7 @@ adminAuthForm?.addEventListener("submit", async (event) => {
       method: "POST",
       credentials: "same-origin",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: adminSetupMode ? "setup" : "login", id, password }),
+      body: JSON.stringify({ action: "login", id, password }),
     });
     const payload = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(payload.error || "No se pudo iniciar sesión.");
@@ -593,6 +579,9 @@ adminAuthForm?.addEventListener("submit", async (event) => {
 
 document.querySelector("[data-admin-form]")?.addEventListener("input", () => {
   setAdminStatus("Cambios sin guardar.");
+});
+document.querySelector("[data-admin-whatsapp]")?.addEventListener("input", () => {
+  document.querySelector("[data-admin-whatsapp-confirmed]").checked = false;
 });
 adminDraftButton?.addEventListener("click", () => { saveAdminDraft().catch(() => {}); });
 adminPublishButton?.addEventListener("click", publishAdminChanges);
