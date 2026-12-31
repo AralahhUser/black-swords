@@ -16,7 +16,7 @@ const mime = {
 const args = process.argv.slice(2);
 const fixtures = args.includes("--fixtures");
 const font = args.find(arg=>arg.startsWith("--font="))?.slice("--font=".length);
-const port = Number(args.find(arg=>/^\d+$/.test(arg)) ?? 4186);
+const port = Number(args.find(arg=>/^\d+$/.test(arg)) ?? (fixtures ? 4187 : 4186));
 const guard = await readFile(new URL("./preview-guard.js",import.meta.url));
 const components = await readFile(new URL("./component-preview.js",import.meta.url));
 const localFont = font && fixtures ? await readFile(font) : null;

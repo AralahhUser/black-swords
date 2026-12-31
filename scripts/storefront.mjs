@@ -19,7 +19,8 @@ function cover(collection, home = false) {
   const print = id==="shinobi-legacy";
   const wide = id==="spider-man" || id==="dragon-ball-z";
   const small = print ? image.replace(".webp","-512.webp") : image.replace(".webp","-mobile.webp");
-  const responsive = `srcset="${small} ${print?512:900}w, ${image} ${print?1079:1632}w" sizes="100vw"`;
+  const medium = print ? "/assets/kuro/shinobi/curse-flame-hero-768.webp 768w, " : "";
+  const responsive = `srcset="${small} ${print?512:900}w, ${medium}${image} ${print?1079:1632}w" sizes="${print?"(max-width: 700px) 100vw, 71vw":"100vw"}"`;
   return `<section class="bs-cover bs-cover--${print?"portrait":"landscape"}">
     <img src="${image}" ${(wide||print) ? responsive : ""} alt="${alt}" width="${print?1079:1632}" height="${print?1457:id==="spider-man"?963:964}" fetchpriority="high" decoding="async">
     <div class="bs-cover-copy"><p>${print ? "Black Swords / Kuro Dynasty" : "Black Swords / Collections"}</p>
@@ -43,7 +44,7 @@ export function catalogBlock({id="catalogo",collection="",title,controls="",extr
 function collectionCards() {
   return `<div class="bs-collections">${collections.map(c=>`<a href="${c.path}" class="bs-collection"
     ${c.id==="spider-man"?'id="drop"':c.id==="dragon-ball-z"?'id="dbz-drop"':""}>
-    <div><img src="${c.image}" alt="${c.name}, campaña Black Swords" loading="lazy" decoding="async"></div>
+    <div><img src="${c.thumbnail || c.image}" alt="${c.name}, campaña Black Swords" loading="lazy" decoding="async"></div>
     <h3>${c.id==="kuro-dynasty"?"Kuro Dynasty Original":c.name} ${arrow}</h3>
   </a>`).join("")}</div>`;
 }

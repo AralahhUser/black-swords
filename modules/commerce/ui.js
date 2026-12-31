@@ -137,6 +137,7 @@ function render() {
     view.querySelector("[data-cart-lines]").innerHTML = lines.map(rowHtml).join("");
     view.querySelector("[data-cart-subtotal]").textContent = Number.isSafeInteger(total) ? money(total) : "—";
     view.querySelector("[data-cart-totals]").hidden = !lines.length;
+    view.querySelector("[data-shipping-note]").textContent = configuration?.deliveryNote || "Por cotizar";
     view.querySelector("[data-go-checkout]").hidden = blocked;
     view.querySelector("[data-cart-refresh]").hidden = snapshot.phase!=="error";
   }
@@ -155,13 +156,14 @@ export function setCommerceConfig(phase, config) {
   render();
 }
 
-function showQuote(view,quote) {
+function showQuote(view,quote,details) {
   view.querySelector("[data-order-summary]").innerHTML = `<ul class="bs-order-lines">
     ${quote.lines.map(l=>`<li><span>${escapeHtml(l.name)} · ${escapeHtml(variantLabel(l.attributes))}<br>
       <small>${l.quantity} × ${money(l.unitPriceCents)}</small></span><strong>${money(l.subtotalCents)}</strong></li>`).join("")}
     </ul><div class="bs-summary"><p>Subtotal <strong>${money(quote.subtotalCents)}</strong></p>
       ${quote.discount.applied ? `<p>Descuento <strong>−${money(quote.discount.amountCents)}</strong></p>` : ""}
-      <p>Total de prendas <strong>${money(quote.merchandiseTotalCents)}</strong></p></div>
+      <p>Total de prendas <strong>${money(quote.merchandiseTotalCents)}</strong></p>
+      ${details.delivery===pickup ? "" : `<p>Envío <span>${escapeHtml(quote.deliveryNote || "Por cotizar")}</span></p>`}</div>
     <p>Yape, previa coordinación.</p>`;
 }
 
@@ -227,7 +229,7 @@ function wireOrder(view) {
         if (response.status===409) refreshStock();
         return;
       }
-      showQuote(view,quote);
+      showQuote(view,quote,input.details);
       if (!final || !same(previous,{quote,input})) {
         feedback.textContent = final ? "El pedido cambió. Revisa y confirma nuevamente." :
           input.code.trim() && !quote.discount.applied ? "No se aplicó el código de descuento." : "";

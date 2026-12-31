@@ -44,7 +44,7 @@ export function productCard(product,{quick = false} = {}) {
     <h3>${name}</h3>
     <p class="bs-price">${cardPrice(product)}</p>
     <p class="bs-stock">${label}</p>
-    <a class="bs-button bs-card-link" href="${href}" aria-label="Ver ${name}">Ver prenda</a>
+    <a class="bs-button bs-card-link" href="${href}" aria-label="Ver prenda: ${name}">Ver prenda</a>
     ${quick && product.collectionId==="shinobi-legacy" ?
       `<button class="bs-button bs-button--secondary" type="button" data-quick-design="${escapeHtml(product.productId)}" aria-haspopup="dialog">Compra rápida</button>` : ""}
   </article>`;

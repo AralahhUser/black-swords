@@ -14,6 +14,7 @@
 .bs-pdp [data-stock-inquiry] { margin-top:12px; background:var(--bs-elevated); color:var(--bs-text); }
 .bs-commerce .bs-text-link { display:inline-flex; min-height:44px; align-items:center; text-decoration:underline; text-underline-offset:4px; }
 .bs-commerce h1,.bs-commerce h2 { margin:0 0 14px; }
+.bs-commerce [data-order-status] { min-block-size:1.5em; }
 .bs-commerce h2 { font-size:38px; }
 .bs-cart-lines, .bs-summary, .bs-order-lines { max-width:850px; }
 .bs-cart-item {

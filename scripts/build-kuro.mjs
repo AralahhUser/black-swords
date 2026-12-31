@@ -11,6 +11,8 @@ import * as store from "./storefront.mjs";
 import { collectionById } from "../modules/collections/registry.js";
 import { legacyDesigns } from "../modules/catalog/legacy.js";
 const route = "/collections/" + dynasty.slug;
+const styles = ["styles.css","kuro.css","shinobi.css","modules/ui/shell.css","modules/ui/tokens.css",
+  "modules/ui/base.css","modules/ui/store.css","modules/ui/commerce.css"];
 const zoom = `<button type="button" class="kd-zoom" aria-label="Ampliar foto" title="Ampliar foto" aria-haspopup="dialog">${icon("ZoomIn")}</button>`;
 const detail = `<dialog class="kd-detail" aria-label="Detalle de la prenda">
       <button type="button" aria-label="Cerrar ampliación" title="Cerrar ampliación" autofocus>${icon("X")}</button>
@@ -157,6 +159,7 @@ await mkdir("dist" + route, {recursive:true});
 await mkdir("dist/products", {recursive:true});
 for (const file of ["assets","modules","styles.css","script.js","kuro.css","kuro-data.js","kuro.js","shinobi-data.js","shinobi.js","shinobi.css"])
   await cp(file, "dist/" + file, {recursive:true});
+await writeFile("dist/storefront.css", (await Promise.all(styles.map(path=>readFile(path,"utf8")))).join("\n"));
 for (const item of variants) {
   for (const side of ["front","back"]) for (const w of [512,1024]) await access("dist" + photo(item,side,w));
   await writeFile("dist" + item.path + ".html", page(item.path, product(item), item));
